@@ -1,4 +1,3 @@
-
 // use prisma-8
 
 enum UserRole {
@@ -64,7 +63,7 @@ enum BadgeCenterType {
   // 기관이 직접 업로드한 이미지
   IMAGE
 
-  // Korea Trip Quest가 제공하는 기본 아이콘
+  // TRIP QUEST KOREA가 제공하는 기본 아이콘
   ICON
 }
 
@@ -88,6 +87,43 @@ enum MissionStatus {
   // 더 이상 현재 Challenge의 수행 대상이 아님
   // 과거 완료 기록은 그대로 보존
   INACTIVE
+}
+
+// 콘텐츠 번역 대상 언어
+//
+// 한국어 원본은 기존 Challenge / Mission에 저장한다.
+//
+// 프론트엔드 언어 코드와 DB 언어 코드의 관계:
+//
+// ko    -> 기존 원본 콘텐츠
+// en    -> EN
+// ja    -> JA
+// zh-CN -> ZH_CN
+enum ContentTranslationLocale {
+  EN
+  JA
+  ZH_CN
+}
+
+// 콘텐츠 번역 생성 방식
+//
+// 각각의 번역 항목에 대해 독립적으로 관리한다.
+//
+// 예:
+// 제목은 MANUAL
+// 설명은 AUTO
+// 지역은 AUTO
+enum ContentTranslationSource {
+  // 기관이 직접 입력한 번역
+  //
+  // 자동 번역으로 덮어쓰지 않는다.
+  MANUAL
+
+  // 시스템에서 생성한 자동 번역
+  //
+  // 원본 콘텐츠가 변경되면
+  // 새로운 자동 번역으로 갱신할 수 있다.
+  AUTO
 }
 
 model User {
@@ -175,7 +211,6 @@ model EmailVerification {
 model PasswordReset {
   id Int @id @default(autoincrement())
 
-  // 비밀번호 재설정을 요청한 이메일
   email String @unique
 
   // 6자리 인증번호는 원문이 아닌 Hash 저장
@@ -191,9 +226,7 @@ model PasswordReset {
   verifiedAt TimestamptzString?
 
   // 실제 비밀번호 재설정 단계에서 사용하는 일회용 토큰
-  resetTokenHash String?
-
-  // 재설정 토큰 만료시간
+  resetTokenHash      String?
   resetTokenExpiresAt TimestamptzString?
 
   createdAt TimestamptzString @default(now())
@@ -342,7 +375,7 @@ model Challenge {
   // -> 기관이 업로드한 이미지
   //
   // ICON
-  // -> Korea Trip Quest 기본 아이콘
+  // -> TRIP QUEST KOREA 기본 아이콘
   badgeCenterType BadgeCenterType?
 
   // 중앙 이미지 사용 시 Supabase Storage 내부 경로
@@ -448,6 +481,18 @@ model Challenge {
   missions       Mission[]
   participations ChallengeParticipation[]
 
+  // Challenge의 언어별 콘텐츠 번역
+  //
+  // 기존 title / description / region은
+  // 한국어 원본 콘텐츠로 유지한다.
+  //
+  // 영어 / 일본어 / 중국어 번역은
+  // ChallengeTranslation에 저장한다.
+  translations ChallengeTranslation[]
+
+  // 현재 설정 중인 완료 배지의 언어별 번역
+  badgeTranslations ChallengeBadgeTranslation[]
+
   // 이 Challenge에서 생성된 모든 배지 버전
   badgeVersions BadgeVersion[]
     @relation("ChallengeBadgeVersions")
@@ -528,6 +573,15 @@ model Mission {
   )
 
   completions MissionCompletion[]
+
+  // Mission의 언어별 콘텐츠 번역
+  //
+  // 기존 title / description / address /
+  // qrLocationNote는 한국어 원본으로 유지한다.
+  //
+  // 다른 언어의 콘텐츠는
+  // MissionTranslation에 저장한다.
+  translations MissionTranslation[]
 
   createdAt TimestamptzString @default(now())
   updatedAt temporal.updatedAtString()
@@ -672,6 +726,9 @@ model BadgeVersion {
   // 이 버전으로 실제 지급된 사용자 배지
   userBadges UserBadge[]
 
+  // 지급 당시 원본과 분리하여 관리하는 버전별 번역
+  translations BadgeVersionTranslation[]
+
   createdAt TimestamptzString @default(now())
 
   @@unique([challengeId, version])
@@ -716,7 +773,6 @@ model UserBadge {
 
   // 실제 UserBadge DB 레코드가 발급된 시각
   //
-  // 기존 테스트 완료자에게 나중에 소급 지급하는 경우
   // completedAt과 issuedAt은 서로 다를 수 있다.
   issuedAt TimestamptzString @default(now())
 
@@ -793,4 +849,250 @@ model ChallengeReview {
   @@index([challengeId, rating])
 
   @@map("challenge_reviews")
+}
+
+// Challenge 언어별 콘텐츠 번역
+//
+// 기존 Challenge 모델에는 한국어 원본을 저장한다.
+//
+// 이 모델에는 영어 / 일본어 / 중국어 번역을 저장한다.
+//
+// 번역 정책:
+//
+// 1. 기관이 직접 입력한 번역을 우선 사용한다.
+// 2. 직접 입력하지 않은 항목만 자동 번역한다.
+// 3. 자동 번역 결과도 DB에 저장한다.
+// 4. 자동 번역으로 기관의 직접 번역을 덮어쓰지 않는다.
+// 5. 자동 번역 실패 시 기존 원본 콘텐츠를 표시한다.
+//
+// 제목 / 설명 / 지역의 번역 생성 방식은
+// 각각 독립적으로 관리한다.
+model ChallengeTranslation {
+  id Int @id @default(autoincrement())
+
+  // 번역 대상 Challenge
+  challengeId Int
+  challenge   Challenge @relation(
+    fields: [challengeId],
+    references: [id],
+    onDelete: Cascade
+  )
+
+  // 번역 대상 언어
+  //
+  // EN    -> 영어
+  // JA    -> 일본어
+  // ZH_CN -> 중국어 간체
+  locale ContentTranslationLocale
+
+  // Challenge 제목 번역
+  //
+  // 번역이 없으면 NULL로 유지하고
+  // 기존 Challenge.title을 사용한다.
+  title String?
+
+  // 제목 번역 생성 방식
+  //
+  // MANUAL -> 기관 직접 번역
+  // AUTO   -> 시스템 자동 번역
+  titleSource ContentTranslationSource?
+
+  // 제목을 번역할 당시 원본 콘텐츠의 SHA-256 해시
+  //
+  // 기존 자동 번역과 현재 원본의 일치 여부를 검사한다.
+  titleSourceHash String?
+
+  // Challenge 설명 번역
+  description String?
+
+  // 설명 번역 생성 방식
+  descriptionSource ContentTranslationSource?
+
+  // 설명을 번역할 당시 원본 콘텐츠의 SHA-256 해시
+  descriptionSourceHash String?
+
+  // Challenge 지역 번역
+  region String?
+
+  // 지역 번역 생성 방식
+  regionSource ContentTranslationSource?
+
+  // 지역을 번역할 당시 원본 콘텐츠의 SHA-256 해시
+  regionSourceHash String?
+
+  // 최초 번역 레코드 생성 시각
+  createdAt TimestamptzString @default(now())
+
+  // 마지막 번역 수정 시각
+  updatedAt temporal.updatedAtString()
+
+  // 같은 Challenge에 동일 언어의 번역 레코드는
+  // 하나만 존재할 수 있다.
+  //
+  // 예:
+  // Challenge 1 / EN
+  // Challenge 1 / JA
+  // Challenge 1 / ZH_CN
+  @@unique([challengeId, locale])
+
+  // Challenge별 전체 번역 조회
+  @@index([challengeId])
+
+  @@map("challenge_translations")
+}
+
+// Mission 언어별 콘텐츠 번역
+//
+// 기존 Mission 모델에는 한국어 원본을 저장한다.
+//
+// 영어 / 일본어 / 중국어 번역은
+// 이 모델에 별도로 저장한다.
+//
+// 번역 대상:
+//
+// 1. Mission 제목
+// 2. Mission 설명
+// 3. Mission 주소
+// 4. QR 설치 위치 안내
+//
+// 좌표 / 인증 반경 / 인증 방식 / QR 토큰 /
+// Mission 상태 / 완료 기록 등은 번역하지 않는다.
+model MissionTranslation {
+  id Int @id @default(autoincrement())
+
+  // 번역 대상 Mission
+  missionId Int
+  mission   Mission @relation(
+    fields: [missionId],
+    references: [id],
+    onDelete: Cascade
+  )
+
+  // 번역 대상 언어
+  //
+  // EN    -> 영어
+  // JA    -> 일본어
+  // ZH_CN -> 중국어 간체
+  locale ContentTranslationLocale
+
+  // Mission 제목 번역
+  title String?
+
+  // 제목 번역 생성 방식
+  titleSource ContentTranslationSource?
+
+  // 제목 번역 당시 원본 콘텐츠의 SHA-256 해시
+  titleSourceHash String?
+
+  // Mission 설명 번역
+  description String?
+
+  // 설명 번역 생성 방식
+  descriptionSource ContentTranslationSource?
+
+  // 설명을 번역할 당시 원본 콘텐츠의 SHA-256 해시
+  descriptionSourceHash String?
+
+  // Mission 주소 번역
+  address String?
+
+  // 주소 번역 생성 방식
+  addressSource ContentTranslationSource?
+
+  // 주소 번역 당시 원본 콘텐츠의 SHA-256 해시
+  addressSourceHash String?
+
+  // QR 설치 위치 안내 번역
+  //
+  // LOCATION_ONLY Mission에서는
+  // 번역할 QR 설치 위치 안내가 없을 수 있다.
+  qrLocationNote String?
+
+  // QR 설치 위치 안내 번역 생성 방식
+  qrLocationNoteSource ContentTranslationSource?
+
+  // QR 설치 위치 안내 번역 당시
+  // 원본 콘텐츠의 SHA-256 해시
+  qrLocationNoteSourceHash String?
+
+  // 최초 번역 레코드 생성 시각
+  createdAt TimestamptzString @default(now())
+
+  // 마지막 번역 수정 시각
+  updatedAt temporal.updatedAtString()
+
+  // 같은 Mission에 동일 언어의 번역 레코드는
+  // 하나만 존재할 수 있다.
+  @@unique([missionId, locale])
+
+  // Mission별 전체 번역 조회
+  @@index([missionId])
+
+  @@map("mission_translations")
+}
+
+// 기관이 현재 설정 중인 완료 배지의 언어별 번역.
+// Challenge.badgeName / badgeDescription은 원본으로 유지한다.
+// 실제 지급된 BadgeVersion의 번역과 독립적으로 관리한다.
+model ChallengeBadgeTranslation {
+  id Int @id @default(autoincrement())
+
+  challengeId Int
+  challenge   Challenge @relation(
+    fields: [challengeId],
+    references: [id],
+    onDelete: Cascade
+  )
+
+  locale ContentTranslationLocale
+
+  // 배지 이름 번역 및 원본 해시
+  name           String?
+  nameSource     ContentTranslationSource?
+  nameSourceHash String?
+
+  // 배지 설명 번역 및 원본 해시
+  description           String?
+  descriptionSource     ContentTranslationSource?
+  descriptionSourceHash String?
+
+  createdAt TimestamptzString @default(now())
+  updatedAt temporal.updatedAtString()
+
+  @@unique([challengeId, locale])
+  @@index([challengeId])
+  @@map("challenge_badge_translations")
+}
+
+// 실제 지급된 배지 버전의 언어별 표시용 번역.
+// BadgeVersion.name / description 및 디자인은 변경하지 않는다.
+// 번역 수정만으로 새 BadgeVersion을 생성하지 않는다.
+model BadgeVersionTranslation {
+  id Int @id @default(autoincrement())
+
+  badgeVersionId Int
+  badgeVersion   BadgeVersion @relation(
+    fields: [badgeVersionId],
+    references: [id],
+    onDelete: Cascade
+  )
+
+  locale ContentTranslationLocale
+
+  // 해당 버전의 원본 이름에 대한 번역
+  name           String?
+  nameSource     ContentTranslationSource?
+  nameSourceHash String?
+
+  // 해당 버전의 원본 설명에 대한 번역
+  description           String?
+  descriptionSource     ContentTranslationSource?
+  descriptionSourceHash String?
+
+  createdAt TimestamptzString @default(now())
+  updatedAt temporal.updatedAtString()
+
+  @@unique([badgeVersionId, locale])
+  @@index([badgeVersionId])
+  @@map("badge_version_translations")
 }

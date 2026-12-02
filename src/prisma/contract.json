@@ -4,8 +4,16 @@
   "target": "postgres",
   "profileHash": "3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2",
   "roots": {
+    "badge_version_translations": {
+      "model": "BadgeVersionTranslation",
+      "namespace": "public"
+    },
     "badge_versions": {
       "model": "BadgeVersion",
+      "namespace": "public"
+    },
+    "challenge_badge_translations": {
+      "model": "ChallengeBadgeTranslation",
       "namespace": "public"
     },
     "challenge_participations": {
@@ -14,6 +22,10 @@
     },
     "challenge_reviews": {
       "model": "ChallengeReview",
+      "namespace": "public"
+    },
+    "challenge_translations": {
+      "model": "ChallengeTranslation",
       "namespace": "public"
     },
     "challenges": {
@@ -38,6 +50,10 @@
     },
     "mission_completions": {
       "model": "MissionCompletion",
+      "namespace": "public"
+    },
+    "mission_translations": {
+      "model": "MissionTranslation",
       "namespace": "public"
     },
     "missions": {
@@ -159,6 +175,36 @@
               {
                 "name": "ARCHIVED",
                 "value": "ARCHIVED"
+              }
+            ]
+          },
+          "ContentTranslationLocale": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "EN",
+                "value": "EN"
+              },
+              {
+                "name": "JA",
+                "value": "JA"
+              },
+              {
+                "name": "ZH_CN",
+                "value": "ZH_CN"
+              }
+            ]
+          },
+          "ContentTranslationSource": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "MANUAL",
+                "value": "MANUAL"
+              },
+              {
+                "name": "AUTO",
+                "value": "AUTO"
               }
             ]
           },
@@ -388,6 +434,21 @@
                   "namespace": "public"
                 }
               },
+              "translations": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "badgeVersionId"
+                  ]
+                },
+                "to": {
+                  "model": "BadgeVersionTranslation",
+                  "namespace": "public"
+                }
+              },
               "userBadges": {
                 "cardinality": "1:N",
                 "on": {
@@ -457,6 +518,162 @@
               },
               "namespaceId": "public",
               "table": "badge_versions"
+            }
+          },
+          "BadgeVersionTranslation": {
+            "fields": {
+              "badgeVersionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "descriptionSource": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ContentTranslationSource",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "descriptionSourceHash": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "locale": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ContentTranslationLocale",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "name": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "nameSource": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ContentTranslationSource",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "nameSourceHash": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "badgeVersion": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "badgeVersionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "BadgeVersion",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "badgeVersionId": {
+                  "column": "badgeVersionId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "description": {
+                  "column": "description"
+                },
+                "descriptionSource": {
+                  "column": "descriptionSource"
+                },
+                "descriptionSourceHash": {
+                  "column": "descriptionSourceHash"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "locale": {
+                  "column": "locale"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "nameSource": {
+                  "column": "nameSource"
+                },
+                "nameSourceHash": {
+                  "column": "nameSourceHash"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "badge_version_translations"
             }
           },
           "Challenge": {
@@ -656,6 +873,21 @@
               }
             },
             "relations": {
+              "badgeTranslations": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "challengeId"
+                  ]
+                },
+                "to": {
+                  "model": "ChallengeBadgeTranslation",
+                  "namespace": "public"
+                }
+              },
               "badgeVersions": {
                 "cardinality": "1:N",
                 "on": {
@@ -745,6 +977,21 @@
                 },
                 "to": {
                   "model": "ChallengeReview",
+                  "namespace": "public"
+                }
+              },
+              "translations": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "challengeId"
+                  ]
+                },
+                "to": {
+                  "model": "ChallengeTranslation",
                   "namespace": "public"
                 }
               },
@@ -844,6 +1091,162 @@
               },
               "namespaceId": "public",
               "table": "challenges"
+            }
+          },
+          "ChallengeBadgeTranslation": {
+            "fields": {
+              "challengeId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "descriptionSource": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ContentTranslationSource",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "descriptionSourceHash": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "locale": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ContentTranslationLocale",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "name": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "nameSource": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ContentTranslationSource",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "nameSourceHash": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "challenge": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "challengeId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Challenge",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "challengeId": {
+                  "column": "challengeId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "description": {
+                  "column": "description"
+                },
+                "descriptionSource": {
+                  "column": "descriptionSource"
+                },
+                "descriptionSourceHash": {
+                  "column": "descriptionSourceHash"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "locale": {
+                  "column": "locale"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "nameSource": {
+                  "column": "nameSource"
+                },
+                "nameSourceHash": {
+                  "column": "nameSourceHash"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "challenge_badge_translations"
             }
           },
           "ChallengeParticipation": {
@@ -1052,6 +1455,198 @@
               },
               "namespaceId": "public",
               "table": "challenge_reviews"
+            }
+          },
+          "ChallengeTranslation": {
+            "fields": {
+              "challengeId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "descriptionSource": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ContentTranslationSource",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "descriptionSourceHash": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "locale": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ContentTranslationLocale",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "region": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "regionSource": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ContentTranslationSource",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "regionSourceHash": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "title": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "titleSource": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ContentTranslationSource",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "titleSourceHash": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "challenge": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "challengeId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Challenge",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "challengeId": {
+                  "column": "challengeId"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "description": {
+                  "column": "description"
+                },
+                "descriptionSource": {
+                  "column": "descriptionSource"
+                },
+                "descriptionSourceHash": {
+                  "column": "descriptionSourceHash"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "locale": {
+                  "column": "locale"
+                },
+                "region": {
+                  "column": "region"
+                },
+                "regionSource": {
+                  "column": "regionSource"
+                },
+                "regionSourceHash": {
+                  "column": "regionSourceHash"
+                },
+                "title": {
+                  "column": "title"
+                },
+                "titleSource": {
+                  "column": "titleSource"
+                },
+                "titleSourceHash": {
+                  "column": "titleSourceHash"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "challenge_translations"
             }
           },
           "EmailVerification": {
@@ -1766,6 +2361,21 @@
                   "model": "MissionCompletion",
                   "namespace": "public"
                 }
+              },
+              "translations": {
+                "cardinality": "1:N",
+                "on": {
+                  "localFields": [
+                    "id"
+                  ],
+                  "targetFields": [
+                    "missionId"
+                  ]
+                },
+                "to": {
+                  "model": "MissionTranslation",
+                  "namespace": "public"
+                }
               }
             },
             "storage": {
@@ -1937,6 +2547,234 @@
               },
               "namespaceId": "public",
               "table": "mission_completions"
+            }
+          },
+          "MissionTranslation": {
+            "fields": {
+              "address": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "addressSource": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ContentTranslationSource",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "addressSourceHash": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              },
+              "description": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "descriptionSource": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ContentTranslationSource",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "descriptionSourceHash": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "locale": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ContentTranslationLocale",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "missionId": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/int4@1",
+                  "kind": "scalar"
+                }
+              },
+              "qrLocationNote": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "qrLocationNoteSource": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ContentTranslationSource",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "qrLocationNoteSourceHash": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "title": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "titleSource": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "ContentTranslationSource",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "titleSourceHash": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "kind": "scalar"
+                }
+              }
+            },
+            "relations": {
+              "mission": {
+                "cardinality": "N:1",
+                "nullable": false,
+                "on": {
+                  "localFields": [
+                    "missionId"
+                  ],
+                  "targetFields": [
+                    "id"
+                  ]
+                },
+                "to": {
+                  "model": "Mission",
+                  "namespace": "public"
+                }
+              }
+            },
+            "storage": {
+              "fields": {
+                "address": {
+                  "column": "address"
+                },
+                "addressSource": {
+                  "column": "addressSource"
+                },
+                "addressSourceHash": {
+                  "column": "addressSourceHash"
+                },
+                "createdAt": {
+                  "column": "createdAt"
+                },
+                "description": {
+                  "column": "description"
+                },
+                "descriptionSource": {
+                  "column": "descriptionSource"
+                },
+                "descriptionSourceHash": {
+                  "column": "descriptionSourceHash"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "locale": {
+                  "column": "locale"
+                },
+                "missionId": {
+                  "column": "missionId"
+                },
+                "qrLocationNote": {
+                  "column": "qrLocationNote"
+                },
+                "qrLocationNoteSource": {
+                  "column": "qrLocationNoteSource"
+                },
+                "qrLocationNoteSourceHash": {
+                  "column": "qrLocationNoteSourceHash"
+                },
+                "title": {
+                  "column": "title"
+                },
+                "titleSource": {
+                  "column": "titleSource"
+                },
+                "titleSourceHash": {
+                  "column": "titleSourceHash"
+                },
+                "updatedAt": {
+                  "column": "updatedAt"
+                }
+              },
+              "namespaceId": "public",
+              "table": "mission_translations"
             }
           },
           "PasswordReset": {
@@ -2459,6 +3297,153 @@
       "public": {
         "entries": {
           "table": {
+            "badge_version_translations": {
+              "checks": [
+                {
+                  "expression": "\"descriptionSource\" IN ('MANUAL', 'AUTO')",
+                  "name": "badge_version_translations_descriptionSource_check_2a0a8cb2",
+                  "prefix": "badge_version_translations_descriptionSource_check"
+                },
+                {
+                  "expression": "\"locale\" IN ('EN', 'JA', 'ZH_CN')",
+                  "name": "badge_version_translations_locale_check_a7dea4a8",
+                  "prefix": "badge_version_translations_locale_check"
+                },
+                {
+                  "expression": "\"nameSource\" IN ('MANUAL', 'AUTO')",
+                  "name": "badge_version_translations_nameSource_check_4cdafabb",
+                  "prefix": "badge_version_translations_nameSource_check"
+                }
+              ],
+              "columns": {
+                "badgeVersionId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "descriptionSource": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ContentTranslationSource",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "descriptionSourceHash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "locale": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ContentTranslationLocale",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "nameSource": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ContentTranslationSource",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "nameSourceHash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "badge_version_translations_badgeVersionId_idx_84875d7a"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "badgeVersionId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "badge_version_translations"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "badge_versions"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "badgeVersionId"
+                  ],
+                  "name": "badge_version_translations_badgeVersionId_idx_84875d7a",
+                  "prefix": "badge_version_translations_badgeVersionId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "badgeVersionId",
+                    "locale"
+                  ]
+                }
+              ]
+            },
             "badge_versions": {
               "checks": [
                 {
@@ -2627,6 +3612,153 @@
                   "columns": [
                     "challengeId",
                     "version"
+                  ]
+                }
+              ]
+            },
+            "challenge_badge_translations": {
+              "checks": [
+                {
+                  "expression": "\"descriptionSource\" IN ('MANUAL', 'AUTO')",
+                  "name": "challenge_badge_translations_descriptionSource_check_2a0a8cb2",
+                  "prefix": "challenge_badge_translations_descriptionSource_check"
+                },
+                {
+                  "expression": "\"locale\" IN ('EN', 'JA', 'ZH_CN')",
+                  "name": "challenge_badge_translations_locale_check_a7dea4a8",
+                  "prefix": "challenge_badge_translations_locale_check"
+                },
+                {
+                  "expression": "\"nameSource\" IN ('MANUAL', 'AUTO')",
+                  "name": "challenge_badge_translations_nameSource_check_4cdafabb",
+                  "prefix": "challenge_badge_translations_nameSource_check"
+                }
+              ],
+              "columns": {
+                "challengeId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "descriptionSource": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ContentTranslationSource",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "descriptionSourceHash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "locale": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ContentTranslationLocale",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "name": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "nameSource": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ContentTranslationSource",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "nameSourceHash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "challenge_badge_translations_challengeId_idx_73b8115d"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "challengeId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "challenge_badge_translations"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "challenges"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "challengeId"
+                  ],
+                  "name": "challenge_badge_translations_challengeId_idx_73b8115d",
+                  "prefix": "challenge_badge_translations_challengeId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "challengeId",
+                    "locale"
                   ]
                 }
               ]
@@ -2871,6 +4003,179 @@
                   "columns": [
                     "userId",
                     "challengeId"
+                  ]
+                }
+              ]
+            },
+            "challenge_translations": {
+              "checks": [
+                {
+                  "expression": "\"descriptionSource\" IN ('MANUAL', 'AUTO')",
+                  "name": "challenge_translations_descriptionSource_check_2a0a8cb2",
+                  "prefix": "challenge_translations_descriptionSource_check"
+                },
+                {
+                  "expression": "\"locale\" IN ('EN', 'JA', 'ZH_CN')",
+                  "name": "challenge_translations_locale_check_a7dea4a8",
+                  "prefix": "challenge_translations_locale_check"
+                },
+                {
+                  "expression": "\"regionSource\" IN ('MANUAL', 'AUTO')",
+                  "name": "challenge_translations_regionSource_check_e8f30c2f",
+                  "prefix": "challenge_translations_regionSource_check"
+                },
+                {
+                  "expression": "\"titleSource\" IN ('MANUAL', 'AUTO')",
+                  "name": "challenge_translations_titleSource_check_b6f3106d",
+                  "prefix": "challenge_translations_titleSource_check"
+                }
+              ],
+              "columns": {
+                "challengeId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "descriptionSource": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ContentTranslationSource",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "descriptionSourceHash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "locale": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ContentTranslationLocale",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "region": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "regionSource": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ContentTranslationSource",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "regionSourceHash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "title": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "titleSource": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ContentTranslationSource",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "titleSourceHash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "challenge_translations_challengeId_idx_73b8115d"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "challengeId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "challenge_translations"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "challenges"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "challengeId"
+                  ],
+                  "name": "challenge_translations_challengeId_idx_73b8115d",
+                  "prefix": "challenge_translations_challengeId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "challengeId",
+                    "locale"
                   ]
                 }
               ]
@@ -3644,6 +4949,205 @@
                 }
               ]
             },
+            "mission_translations": {
+              "checks": [
+                {
+                  "expression": "\"addressSource\" IN ('MANUAL', 'AUTO')",
+                  "name": "mission_translations_addressSource_check_e272aca5",
+                  "prefix": "mission_translations_addressSource_check"
+                },
+                {
+                  "expression": "\"descriptionSource\" IN ('MANUAL', 'AUTO')",
+                  "name": "mission_translations_descriptionSource_check_2a0a8cb2",
+                  "prefix": "mission_translations_descriptionSource_check"
+                },
+                {
+                  "expression": "\"locale\" IN ('EN', 'JA', 'ZH_CN')",
+                  "name": "mission_translations_locale_check_a7dea4a8",
+                  "prefix": "mission_translations_locale_check"
+                },
+                {
+                  "expression": "\"qrLocationNoteSource\" IN ('MANUAL', 'AUTO')",
+                  "name": "mission_translations_qrLocationNoteSource_check_6eb785eb",
+                  "prefix": "mission_translations_qrLocationNoteSource_check"
+                },
+                {
+                  "expression": "\"titleSource\" IN ('MANUAL', 'AUTO')",
+                  "name": "mission_translations_titleSource_check_b6f3106d",
+                  "prefix": "mission_translations_titleSource_check"
+                }
+              ],
+              "columns": {
+                "address": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "addressSource": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ContentTranslationSource",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "addressSourceHash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "createdAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "description": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "descriptionSource": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ContentTranslationSource",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "descriptionSourceHash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "default": {
+                    "expression": "autoincrement()",
+                    "kind": "function"
+                  },
+                  "nullable": false
+                },
+                "locale": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ContentTranslationLocale",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "missionId": {
+                  "codecId": "pg/int4@1",
+                  "dataType": "pg/int4",
+                  "nullable": false
+                },
+                "qrLocationNote": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "qrLocationNoteSource": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ContentTranslationSource",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "qrLocationNoteSourceHash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "title": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "titleSource": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "ContentTranslationSource",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "titleSourceHash": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "updatedAt": {
+                  "codecId": "pg/timestamptz-string@1",
+                  "dataType": "pg/timestamptz",
+                  "nullable": false
+                }
+              },
+              "foreignKeys": [
+                {
+                  "index": {
+                    "name": "mission_translations_missionId_idx_25ef2118"
+                  },
+                  "onDelete": "cascade",
+                  "source": {
+                    "columns": [
+                      "missionId"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "mission_translations"
+                  },
+                  "target": {
+                    "columns": [
+                      "id"
+                    ],
+                    "namespaceId": "public",
+                    "tableName": "missions"
+                  }
+                }
+              ],
+              "indexes": [
+                {
+                  "columns": [
+                    "missionId"
+                  ],
+                  "name": "mission_translations_missionId_idx_25ef2118",
+                  "prefix": "mission_translations_missionId_idx",
+                  "unique": false
+                }
+              ],
+              "primaryKey": {
+                "columns": [
+                  "id"
+                ]
+              },
+              "uniques": [
+                {
+                  "columns": [
+                    "missionId",
+                    "locale"
+                  ]
+                }
+              ]
+            },
             "missions": {
               "checks": [
                 {
@@ -4288,6 +5792,21 @@
                 "ARCHIVED"
               ]
             },
+            "ContentTranslationLocale": {
+              "kind": "valueSet",
+              "values": [
+                "EN",
+                "JA",
+                "ZH_CN"
+              ]
+            },
+            "ContentTranslationSource": {
+              "kind": "valueSet",
+              "values": [
+                "MANUAL",
+                "AUTO"
+              ]
+            },
             "InstitutionApplicationStatus": {
               "kind": "valueSet",
               "values": [
@@ -4325,10 +5844,10 @@
         "kind": "postgres-schema"
       }
     },
-    "storageHash": "0a863a264fc5671fe881bac257b166f4bd87c212e3d2423090372dcbcdc02c74"
+    "storageHash": "2d26b1802868b0d0e7ba7d0a95fa598d777b8993f4fcd821671284275bbfe9ae"
   },
   "execution": {
-    "executionHash": "cf3becb58e362fb09127b5387c1c4ccd562b38f5aff844aad6036ce8ebe80f5d",
+    "executionHash": "5e6c893a2aa980c96616623bc5a7c0f1f61a1862741e506bbd6995e65499315e",
     "mutations": {
       "defaults": [
         {
@@ -4341,7 +5860,52 @@
             "kind": "generator"
           },
           "ref": {
+            "entry": "badge_version_translations",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "challenge_badge_translations",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
             "entry": "challenge_reviews",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "challenge_translations",
             "field": "updatedAt",
             "namespace": "public"
           }
@@ -4402,6 +5966,21 @@
           },
           "ref": {
             "entry": "institutions",
+            "field": "updatedAt",
+            "namespace": "public"
+          }
+        },
+        {
+          "onCreate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "mission_translations",
             "field": "updatedAt",
             "namespace": "public"
           }

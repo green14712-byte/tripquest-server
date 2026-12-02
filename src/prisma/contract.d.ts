@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract/types';
 
 export type StorageHash =
-  StorageHashBase<'0a863a264fc5671fe881bac257b166f4bd87c212e3d2423090372dcbcdc02c74'>;
+  StorageHashBase<'2d26b1802868b0d0e7ba7d0a95fa598d777b8993f4fcd821671284275bbfe9ae'>;
 export type ExecutionHash =
-  ExecutionHashBase<'cf3becb58e362fb09127b5387c1c4ccd562b38f5aff844aad6036ce8ebe80f5d'>;
+  ExecutionHashBase<'5e6c893a2aa980c96616623bc5a7c0f1f61a1862741e506bbd6995e65499315e'>;
 export type ProfileHash =
   ProfileHashBase<'3916f444a8a17ad749191acf9e08dad97d1a327b88c2f1d45d12f240296aa8b2'>;
 
@@ -252,6 +252,19 @@ export type FieldOutputTypes = {
       readonly shape: 'CIRCLE' | 'TRIANGLE' | 'DIAMOND' | 'PENTAGON' | 'HEXAGON' | 'SHIELD';
       readonly version: CodecTypes['pg/int4@1']['output'];
     };
+    readonly BadgeVersionTranslation: {
+      readonly badgeVersionId: CodecTypes['pg/int4@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly description: CodecTypes['pg/text@1']['output'] | null;
+      readonly descriptionSource: 'MANUAL' | 'AUTO' | null;
+      readonly descriptionSourceHash: CodecTypes['pg/text@1']['output'] | null;
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly locale: 'EN' | 'JA' | 'ZH_CN';
+      readonly name: CodecTypes['pg/text@1']['output'] | null;
+      readonly nameSource: 'MANUAL' | 'AUTO' | null;
+      readonly nameSourceHash: CodecTypes['pg/text@1']['output'] | null;
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    };
     readonly Challenge: {
       readonly badgeBorderColor: CodecTypes['pg/text@1']['output'] | null;
       readonly badgeCenterImageKey: CodecTypes['pg/text@1']['output'] | null;
@@ -279,6 +292,19 @@ export type FieldOutputTypes = {
       readonly title: CodecTypes['pg/text@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
+    readonly ChallengeBadgeTranslation: {
+      readonly challengeId: CodecTypes['pg/int4@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly description: CodecTypes['pg/text@1']['output'] | null;
+      readonly descriptionSource: 'MANUAL' | 'AUTO' | null;
+      readonly descriptionSourceHash: CodecTypes['pg/text@1']['output'] | null;
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly locale: 'EN' | 'JA' | 'ZH_CN';
+      readonly name: CodecTypes['pg/text@1']['output'] | null;
+      readonly nameSource: 'MANUAL' | 'AUTO' | null;
+      readonly nameSourceHash: CodecTypes['pg/text@1']['output'] | null;
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    };
     readonly ChallengeParticipation: {
       readonly challengeId: CodecTypes['pg/int4@1']['output'];
       readonly completedAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
@@ -294,6 +320,22 @@ export type FieldOutputTypes = {
       readonly rating: CodecTypes['pg/int4@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly userId: CodecTypes['pg/int4@1']['output'];
+    };
+    readonly ChallengeTranslation: {
+      readonly challengeId: CodecTypes['pg/int4@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly description: CodecTypes['pg/text@1']['output'] | null;
+      readonly descriptionSource: 'MANUAL' | 'AUTO' | null;
+      readonly descriptionSourceHash: CodecTypes['pg/text@1']['output'] | null;
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly locale: 'EN' | 'JA' | 'ZH_CN';
+      readonly region: CodecTypes['pg/text@1']['output'] | null;
+      readonly regionSource: 'MANUAL' | 'AUTO' | null;
+      readonly regionSourceHash: CodecTypes['pg/text@1']['output'] | null;
+      readonly title: CodecTypes['pg/text@1']['output'] | null;
+      readonly titleSource: 'MANUAL' | 'AUTO' | null;
+      readonly titleSourceHash: CodecTypes['pg/text@1']['output'] | null;
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
     readonly EmailVerification: {
       readonly attemptCount: CodecTypes['pg/int4@1']['output'];
@@ -371,6 +413,25 @@ export type FieldOutputTypes = {
       readonly verificationMethod: CodecTypes['pg/text@1']['output'];
       readonly verifiedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
+    readonly MissionTranslation: {
+      readonly address: CodecTypes['pg/text@1']['output'] | null;
+      readonly addressSource: 'MANUAL' | 'AUTO' | null;
+      readonly addressSourceHash: CodecTypes['pg/text@1']['output'] | null;
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly description: CodecTypes['pg/text@1']['output'] | null;
+      readonly descriptionSource: 'MANUAL' | 'AUTO' | null;
+      readonly descriptionSourceHash: CodecTypes['pg/text@1']['output'] | null;
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly locale: 'EN' | 'JA' | 'ZH_CN';
+      readonly missionId: CodecTypes['pg/int4@1']['output'];
+      readonly qrLocationNote: CodecTypes['pg/text@1']['output'] | null;
+      readonly qrLocationNoteSource: 'MANUAL' | 'AUTO' | null;
+      readonly qrLocationNoteSourceHash: CodecTypes['pg/text@1']['output'] | null;
+      readonly title: CodecTypes['pg/text@1']['output'] | null;
+      readonly titleSource: 'MANUAL' | 'AUTO' | null;
+      readonly titleSourceHash: CodecTypes['pg/text@1']['output'] | null;
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    };
     readonly PasswordReset: {
       readonly attemptCount: CodecTypes['pg/int4@1']['output'];
       readonly codeHash: CodecTypes['pg/text@1']['output'];
@@ -430,6 +491,19 @@ export type FieldInputTypes = {
       readonly shape: 'CIRCLE' | 'TRIANGLE' | 'DIAMOND' | 'PENTAGON' | 'HEXAGON' | 'SHIELD';
       readonly version: CodecTypes['pg/int4@1']['input'];
     };
+    readonly BadgeVersionTranslation: {
+      readonly badgeVersionId: CodecTypes['pg/int4@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly description: CodecTypes['pg/text@1']['input'] | null;
+      readonly descriptionSource: 'MANUAL' | 'AUTO' | null;
+      readonly descriptionSourceHash: CodecTypes['pg/text@1']['input'] | null;
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly locale: 'EN' | 'JA' | 'ZH_CN';
+      readonly name: CodecTypes['pg/text@1']['input'] | null;
+      readonly nameSource: 'MANUAL' | 'AUTO' | null;
+      readonly nameSourceHash: CodecTypes['pg/text@1']['input'] | null;
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
     readonly Challenge: {
       readonly badgeBorderColor: CodecTypes['pg/text@1']['input'] | null;
       readonly badgeCenterImageKey: CodecTypes['pg/text@1']['input'] | null;
@@ -457,6 +531,19 @@ export type FieldInputTypes = {
       readonly title: CodecTypes['pg/text@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
     };
+    readonly ChallengeBadgeTranslation: {
+      readonly challengeId: CodecTypes['pg/int4@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly description: CodecTypes['pg/text@1']['input'] | null;
+      readonly descriptionSource: 'MANUAL' | 'AUTO' | null;
+      readonly descriptionSourceHash: CodecTypes['pg/text@1']['input'] | null;
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly locale: 'EN' | 'JA' | 'ZH_CN';
+      readonly name: CodecTypes['pg/text@1']['input'] | null;
+      readonly nameSource: 'MANUAL' | 'AUTO' | null;
+      readonly nameSourceHash: CodecTypes['pg/text@1']['input'] | null;
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
     readonly ChallengeParticipation: {
       readonly challengeId: CodecTypes['pg/int4@1']['input'];
       readonly completedAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
@@ -472,6 +559,22 @@ export type FieldInputTypes = {
       readonly rating: CodecTypes['pg/int4@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly userId: CodecTypes['pg/int4@1']['input'];
+    };
+    readonly ChallengeTranslation: {
+      readonly challengeId: CodecTypes['pg/int4@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly description: CodecTypes['pg/text@1']['input'] | null;
+      readonly descriptionSource: 'MANUAL' | 'AUTO' | null;
+      readonly descriptionSourceHash: CodecTypes['pg/text@1']['input'] | null;
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly locale: 'EN' | 'JA' | 'ZH_CN';
+      readonly region: CodecTypes['pg/text@1']['input'] | null;
+      readonly regionSource: 'MANUAL' | 'AUTO' | null;
+      readonly regionSourceHash: CodecTypes['pg/text@1']['input'] | null;
+      readonly title: CodecTypes['pg/text@1']['input'] | null;
+      readonly titleSource: 'MANUAL' | 'AUTO' | null;
+      readonly titleSourceHash: CodecTypes['pg/text@1']['input'] | null;
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
     };
     readonly EmailVerification: {
       readonly attemptCount: CodecTypes['pg/int4@1']['input'];
@@ -549,6 +652,25 @@ export type FieldInputTypes = {
       readonly verificationMethod: CodecTypes['pg/text@1']['input'];
       readonly verifiedAt: CodecTypes['pg/timestamptz-string@1']['input'];
     };
+    readonly MissionTranslation: {
+      readonly address: CodecTypes['pg/text@1']['input'] | null;
+      readonly addressSource: 'MANUAL' | 'AUTO' | null;
+      readonly addressSourceHash: CodecTypes['pg/text@1']['input'] | null;
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly description: CodecTypes['pg/text@1']['input'] | null;
+      readonly descriptionSource: 'MANUAL' | 'AUTO' | null;
+      readonly descriptionSourceHash: CodecTypes['pg/text@1']['input'] | null;
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly locale: 'EN' | 'JA' | 'ZH_CN';
+      readonly missionId: CodecTypes['pg/int4@1']['input'];
+      readonly qrLocationNote: CodecTypes['pg/text@1']['input'] | null;
+      readonly qrLocationNoteSource: 'MANUAL' | 'AUTO' | null;
+      readonly qrLocationNoteSourceHash: CodecTypes['pg/text@1']['input'] | null;
+      readonly title: CodecTypes['pg/text@1']['input'] | null;
+      readonly titleSource: 'MANUAL' | 'AUTO' | null;
+      readonly titleSourceHash: CodecTypes['pg/text@1']['input'] | null;
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
     readonly PasswordReset: {
       readonly attemptCount: CodecTypes['pg/int4@1']['input'];
       readonly codeHash: CodecTypes['pg/text@1']['input'];
@@ -590,6 +712,19 @@ export type FieldInputTypes = {
 };
 export type StorageColumnTypes = {
   readonly public: {
+    readonly badge_version_translations: {
+      readonly badgeVersionId: CodecTypes['pg/int4@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly description: CodecTypes['pg/text@1']['output'] | null;
+      readonly descriptionSource: 'MANUAL' | 'AUTO' | null;
+      readonly descriptionSourceHash: CodecTypes['pg/text@1']['output'] | null;
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly locale: 'EN' | 'JA' | 'ZH_CN';
+      readonly name: CodecTypes['pg/text@1']['output'] | null;
+      readonly nameSource: 'MANUAL' | 'AUTO' | null;
+      readonly nameSourceHash: CodecTypes['pg/text@1']['output'] | null;
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    };
     readonly badge_versions: {
       readonly borderColor: CodecTypes['pg/text@1']['output'];
       readonly centerImageKey: CodecTypes['pg/text@1']['output'] | null;
@@ -608,6 +743,19 @@ export type StorageColumnTypes = {
       readonly shape: 'CIRCLE' | 'TRIANGLE' | 'DIAMOND' | 'PENTAGON' | 'HEXAGON' | 'SHIELD';
       readonly version: CodecTypes['pg/int4@1']['output'];
     };
+    readonly challenge_badge_translations: {
+      readonly challengeId: CodecTypes['pg/int4@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly description: CodecTypes['pg/text@1']['output'] | null;
+      readonly descriptionSource: 'MANUAL' | 'AUTO' | null;
+      readonly descriptionSourceHash: CodecTypes['pg/text@1']['output'] | null;
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly locale: 'EN' | 'JA' | 'ZH_CN';
+      readonly name: CodecTypes['pg/text@1']['output'] | null;
+      readonly nameSource: 'MANUAL' | 'AUTO' | null;
+      readonly nameSourceHash: CodecTypes['pg/text@1']['output'] | null;
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    };
     readonly challenge_participations: {
       readonly challengeId: CodecTypes['pg/int4@1']['output'];
       readonly completedAt: CodecTypes['pg/timestamptz-string@1']['output'] | null;
@@ -623,6 +771,22 @@ export type StorageColumnTypes = {
       readonly rating: CodecTypes['pg/int4@1']['output'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
       readonly userId: CodecTypes['pg/int4@1']['output'];
+    };
+    readonly challenge_translations: {
+      readonly challengeId: CodecTypes['pg/int4@1']['output'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly description: CodecTypes['pg/text@1']['output'] | null;
+      readonly descriptionSource: 'MANUAL' | 'AUTO' | null;
+      readonly descriptionSourceHash: CodecTypes['pg/text@1']['output'] | null;
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly locale: 'EN' | 'JA' | 'ZH_CN';
+      readonly region: CodecTypes['pg/text@1']['output'] | null;
+      readonly regionSource: 'MANUAL' | 'AUTO' | null;
+      readonly regionSourceHash: CodecTypes['pg/text@1']['output'] | null;
+      readonly title: CodecTypes['pg/text@1']['output'] | null;
+      readonly titleSource: 'MANUAL' | 'AUTO' | null;
+      readonly titleSourceHash: CodecTypes['pg/text@1']['output'] | null;
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
     readonly challenges: {
       readonly badgeBorderColor: CodecTypes['pg/text@1']['output'] | null;
@@ -705,6 +869,25 @@ export type StorageColumnTypes = {
       readonly verificationMethod: CodecTypes['pg/text@1']['output'];
       readonly verifiedAt: CodecTypes['pg/timestamptz-string@1']['output'];
     };
+    readonly mission_translations: {
+      readonly address: CodecTypes['pg/text@1']['output'] | null;
+      readonly addressSource: 'MANUAL' | 'AUTO' | null;
+      readonly addressSourceHash: CodecTypes['pg/text@1']['output'] | null;
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+      readonly description: CodecTypes['pg/text@1']['output'] | null;
+      readonly descriptionSource: 'MANUAL' | 'AUTO' | null;
+      readonly descriptionSourceHash: CodecTypes['pg/text@1']['output'] | null;
+      readonly id: CodecTypes['pg/int4@1']['output'];
+      readonly locale: 'EN' | 'JA' | 'ZH_CN';
+      readonly missionId: CodecTypes['pg/int4@1']['output'];
+      readonly qrLocationNote: CodecTypes['pg/text@1']['output'] | null;
+      readonly qrLocationNoteSource: 'MANUAL' | 'AUTO' | null;
+      readonly qrLocationNoteSourceHash: CodecTypes['pg/text@1']['output'] | null;
+      readonly title: CodecTypes['pg/text@1']['output'] | null;
+      readonly titleSource: 'MANUAL' | 'AUTO' | null;
+      readonly titleSourceHash: CodecTypes['pg/text@1']['output'] | null;
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    };
     readonly missions: {
       readonly address: CodecTypes['pg/text@1']['output'] | null;
       readonly challengeId: CodecTypes['pg/int4@1']['output'];
@@ -768,6 +951,19 @@ export type StorageColumnTypes = {
 };
 export type StorageColumnInputTypes = {
   readonly public: {
+    readonly badge_version_translations: {
+      readonly badgeVersionId: CodecTypes['pg/int4@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly description: CodecTypes['pg/text@1']['input'] | null;
+      readonly descriptionSource: 'MANUAL' | 'AUTO' | null;
+      readonly descriptionSourceHash: CodecTypes['pg/text@1']['input'] | null;
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly locale: 'EN' | 'JA' | 'ZH_CN';
+      readonly name: CodecTypes['pg/text@1']['input'] | null;
+      readonly nameSource: 'MANUAL' | 'AUTO' | null;
+      readonly nameSourceHash: CodecTypes['pg/text@1']['input'] | null;
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
     readonly badge_versions: {
       readonly borderColor: CodecTypes['pg/text@1']['input'];
       readonly centerImageKey: CodecTypes['pg/text@1']['input'] | null;
@@ -786,6 +982,19 @@ export type StorageColumnInputTypes = {
       readonly shape: 'CIRCLE' | 'TRIANGLE' | 'DIAMOND' | 'PENTAGON' | 'HEXAGON' | 'SHIELD';
       readonly version: CodecTypes['pg/int4@1']['input'];
     };
+    readonly challenge_badge_translations: {
+      readonly challengeId: CodecTypes['pg/int4@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly description: CodecTypes['pg/text@1']['input'] | null;
+      readonly descriptionSource: 'MANUAL' | 'AUTO' | null;
+      readonly descriptionSourceHash: CodecTypes['pg/text@1']['input'] | null;
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly locale: 'EN' | 'JA' | 'ZH_CN';
+      readonly name: CodecTypes['pg/text@1']['input'] | null;
+      readonly nameSource: 'MANUAL' | 'AUTO' | null;
+      readonly nameSourceHash: CodecTypes['pg/text@1']['input'] | null;
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
     readonly challenge_participations: {
       readonly challengeId: CodecTypes['pg/int4@1']['input'];
       readonly completedAt: CodecTypes['pg/timestamptz-string@1']['input'] | null;
@@ -801,6 +1010,22 @@ export type StorageColumnInputTypes = {
       readonly rating: CodecTypes['pg/int4@1']['input'];
       readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
       readonly userId: CodecTypes['pg/int4@1']['input'];
+    };
+    readonly challenge_translations: {
+      readonly challengeId: CodecTypes['pg/int4@1']['input'];
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly description: CodecTypes['pg/text@1']['input'] | null;
+      readonly descriptionSource: 'MANUAL' | 'AUTO' | null;
+      readonly descriptionSourceHash: CodecTypes['pg/text@1']['input'] | null;
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly locale: 'EN' | 'JA' | 'ZH_CN';
+      readonly region: CodecTypes['pg/text@1']['input'] | null;
+      readonly regionSource: 'MANUAL' | 'AUTO' | null;
+      readonly regionSourceHash: CodecTypes['pg/text@1']['input'] | null;
+      readonly title: CodecTypes['pg/text@1']['input'] | null;
+      readonly titleSource: 'MANUAL' | 'AUTO' | null;
+      readonly titleSourceHash: CodecTypes['pg/text@1']['input'] | null;
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
     };
     readonly challenges: {
       readonly badgeBorderColor: CodecTypes['pg/text@1']['input'] | null;
@@ -882,6 +1107,25 @@ export type StorageColumnInputTypes = {
       readonly userId: CodecTypes['pg/int4@1']['input'];
       readonly verificationMethod: CodecTypes['pg/text@1']['input'];
       readonly verifiedAt: CodecTypes['pg/timestamptz-string@1']['input'];
+    };
+    readonly mission_translations: {
+      readonly address: CodecTypes['pg/text@1']['input'] | null;
+      readonly addressSource: 'MANUAL' | 'AUTO' | null;
+      readonly addressSourceHash: CodecTypes['pg/text@1']['input'] | null;
+      readonly createdAt: CodecTypes['pg/timestamptz-string@1']['input'];
+      readonly description: CodecTypes['pg/text@1']['input'] | null;
+      readonly descriptionSource: 'MANUAL' | 'AUTO' | null;
+      readonly descriptionSourceHash: CodecTypes['pg/text@1']['input'] | null;
+      readonly id: CodecTypes['pg/int4@1']['input'];
+      readonly locale: 'EN' | 'JA' | 'ZH_CN';
+      readonly missionId: CodecTypes['pg/int4@1']['input'];
+      readonly qrLocationNote: CodecTypes['pg/text@1']['input'] | null;
+      readonly qrLocationNoteSource: 'MANUAL' | 'AUTO' | null;
+      readonly qrLocationNoteSourceHash: CodecTypes['pg/text@1']['input'] | null;
+      readonly title: CodecTypes['pg/text@1']['input'] | null;
+      readonly titleSource: 'MANUAL' | 'AUTO' | null;
+      readonly titleSourceHash: CodecTypes['pg/text@1']['input'] | null;
+      readonly updatedAt: CodecTypes['pg/timestamptz-string@1']['input'];
     };
     readonly missions: {
       readonly address: CodecTypes['pg/text@1']['input'] | null;
@@ -965,8 +1209,24 @@ export namespace Models {
     version: CodecTypes['pg/int4@1']['output'];
     challenge: public_Challenge;
     currentForChallenge: public_Challenge | null;
+    translations: public_BadgeVersionTranslation[];
     userBadges: public_UserBadge[];
-    readonly [RelationKeys]?: 'challenge' | 'currentForChallenge' | 'userBadges';
+    readonly [RelationKeys]?: 'challenge' | 'currentForChallenge' | 'translations' | 'userBadges';
+  };
+  export type public_BadgeVersionTranslation = {
+    badgeVersionId: CodecTypes['pg/int4@1']['output'];
+    createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    description: CodecTypes['pg/text@1']['output'] | null;
+    descriptionSource: 'MANUAL' | 'AUTO' | null;
+    descriptionSourceHash: CodecTypes['pg/text@1']['output'] | null;
+    id: CodecTypes['pg/int4@1']['output'];
+    locale: 'EN' | 'JA' | 'ZH_CN';
+    name: CodecTypes['pg/text@1']['output'] | null;
+    nameSource: 'MANUAL' | 'AUTO' | null;
+    nameSourceHash: CodecTypes['pg/text@1']['output'] | null;
+    updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    badgeVersion: public_BadgeVersion;
+    readonly [RelationKeys]?: 'badgeVersion';
   };
   export type public_Challenge = {
     badgeBorderColor: CodecTypes['pg/text@1']['output'] | null;
@@ -994,21 +1254,40 @@ export namespace Models {
     status: 'DRAFT' | 'ACTIVE' | 'PAUSED' | 'ENDED' | 'ARCHIVED';
     title: CodecTypes['pg/text@1']['output'];
     updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    badgeTranslations: public_ChallengeBadgeTranslation[];
     badgeVersions: public_BadgeVersion[];
     currentBadgeVersion: public_BadgeVersion | null;
     institution: public_Institution;
     missions: public_Mission[];
     participations: public_ChallengeParticipation[];
     reviews: public_ChallengeReview[];
+    translations: public_ChallengeTranslation[];
     userBadges: public_UserBadge[];
     readonly [RelationKeys]?:
+      | 'badgeTranslations'
       | 'badgeVersions'
       | 'currentBadgeVersion'
       | 'institution'
       | 'missions'
       | 'participations'
       | 'reviews'
+      | 'translations'
       | 'userBadges';
+  };
+  export type public_ChallengeBadgeTranslation = {
+    challengeId: CodecTypes['pg/int4@1']['output'];
+    createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    description: CodecTypes['pg/text@1']['output'] | null;
+    descriptionSource: 'MANUAL' | 'AUTO' | null;
+    descriptionSourceHash: CodecTypes['pg/text@1']['output'] | null;
+    id: CodecTypes['pg/int4@1']['output'];
+    locale: 'EN' | 'JA' | 'ZH_CN';
+    name: CodecTypes['pg/text@1']['output'] | null;
+    nameSource: 'MANUAL' | 'AUTO' | null;
+    nameSourceHash: CodecTypes['pg/text@1']['output'] | null;
+    updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    challenge: public_Challenge;
+    readonly [RelationKeys]?: 'challenge';
   };
   export type public_ChallengeParticipation = {
     challengeId: CodecTypes['pg/int4@1']['output'];
@@ -1031,6 +1310,24 @@ export namespace Models {
     challenge: public_Challenge;
     user: public_User;
     readonly [RelationKeys]?: 'challenge' | 'user';
+  };
+  export type public_ChallengeTranslation = {
+    challengeId: CodecTypes['pg/int4@1']['output'];
+    createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    description: CodecTypes['pg/text@1']['output'] | null;
+    descriptionSource: 'MANUAL' | 'AUTO' | null;
+    descriptionSourceHash: CodecTypes['pg/text@1']['output'] | null;
+    id: CodecTypes['pg/int4@1']['output'];
+    locale: 'EN' | 'JA' | 'ZH_CN';
+    region: CodecTypes['pg/text@1']['output'] | null;
+    regionSource: 'MANUAL' | 'AUTO' | null;
+    regionSourceHash: CodecTypes['pg/text@1']['output'] | null;
+    title: CodecTypes['pg/text@1']['output'] | null;
+    titleSource: 'MANUAL' | 'AUTO' | null;
+    titleSourceHash: CodecTypes['pg/text@1']['output'] | null;
+    updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    challenge: public_Challenge;
+    readonly [RelationKeys]?: 'challenge';
   };
   export type public_EmailVerification = {
     attemptCount: CodecTypes['pg/int4@1']['output'];
@@ -1111,7 +1408,8 @@ export namespace Models {
     verificationRadius: CodecTypes['pg/int4@1']['output'];
     challenge: public_Challenge;
     completions: public_MissionCompletion[];
-    readonly [RelationKeys]?: 'challenge' | 'completions';
+    translations: public_MissionTranslation[];
+    readonly [RelationKeys]?: 'challenge' | 'completions' | 'translations';
   };
   export type public_MissionCompletion = {
     id: CodecTypes['pg/int4@1']['output'];
@@ -1123,6 +1421,27 @@ export namespace Models {
     mission: public_Mission;
     user: public_User;
     readonly [RelationKeys]?: 'mission' | 'user';
+  };
+  export type public_MissionTranslation = {
+    address: CodecTypes['pg/text@1']['output'] | null;
+    addressSource: 'MANUAL' | 'AUTO' | null;
+    addressSourceHash: CodecTypes['pg/text@1']['output'] | null;
+    createdAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    description: CodecTypes['pg/text@1']['output'] | null;
+    descriptionSource: 'MANUAL' | 'AUTO' | null;
+    descriptionSourceHash: CodecTypes['pg/text@1']['output'] | null;
+    id: CodecTypes['pg/int4@1']['output'];
+    locale: 'EN' | 'JA' | 'ZH_CN';
+    missionId: CodecTypes['pg/int4@1']['output'];
+    qrLocationNote: CodecTypes['pg/text@1']['output'] | null;
+    qrLocationNoteSource: 'MANUAL' | 'AUTO' | null;
+    qrLocationNoteSourceHash: CodecTypes['pg/text@1']['output'] | null;
+    title: CodecTypes['pg/text@1']['output'] | null;
+    titleSource: 'MANUAL' | 'AUTO' | null;
+    titleSourceHash: CodecTypes['pg/text@1']['output'] | null;
+    updatedAt: CodecTypes['pg/timestamptz-string@1']['output'];
+    mission: public_Mission;
+    readonly [RelationKeys]?: 'mission';
   };
   export type public_PasswordReset = {
     attemptCount: CodecTypes['pg/int4@1']['output'];
@@ -1186,15 +1505,19 @@ export namespace Models {
 export declare const models: {
   public: {
     BadgeVersion: Models.public_BadgeVersion;
+    BadgeVersionTranslation: Models.public_BadgeVersionTranslation;
     Challenge: Models.public_Challenge;
+    ChallengeBadgeTranslation: Models.public_ChallengeBadgeTranslation;
     ChallengeParticipation: Models.public_ChallengeParticipation;
     ChallengeReview: Models.public_ChallengeReview;
+    ChallengeTranslation: Models.public_ChallengeTranslation;
     EmailVerification: Models.public_EmailVerification;
     Institution: Models.public_Institution;
     InstitutionApplication: Models.public_InstitutionApplication;
     InstitutionApplicationProof: Models.public_InstitutionApplicationProof;
     Mission: Models.public_Mission;
     MissionCompletion: Models.public_MissionCompletion;
+    MissionTranslation: Models.public_MissionTranslation;
     PasswordReset: Models.public_PasswordReset;
     User: Models.public_User;
     UserBadge: Models.public_UserBadge;
@@ -1219,6 +1542,105 @@ type ContractBase = Omit<
         readonly kind: 'postgres-schema';
         readonly entries: {
           readonly table: {
+            readonly badge_version_translations: {
+              columns: {
+                readonly badgeVersionId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly description: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly descriptionSource: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly descriptionSourceHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly locale: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly nameSource: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly nameSourceHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['badgeVersionId', 'locale'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'badge_version_translations_badgeVersionId_idx_84875d7a';
+                  readonly prefix: 'badge_version_translations_badgeVersionId_idx';
+                  readonly columns: readonly ['badgeVersionId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'badge_version_translations';
+                    readonly columns: readonly ['badgeVersionId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'badge_versions';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly badge_versions: {
               columns: {
                 readonly borderColor: {
@@ -1350,6 +1772,105 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'badge_versions';
+                    readonly columns: readonly ['challengeId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'challenges';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly challenge_badge_translations: {
+              columns: {
+                readonly challengeId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly description: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly descriptionSource: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly descriptionSourceHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly locale: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly name: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly nameSource: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly nameSourceHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['challengeId', 'locale'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'challenge_badge_translations_challengeId_idx_73b8115d';
+                  readonly prefix: 'challenge_badge_translations_challengeId_idx';
+                  readonly columns: readonly ['challengeId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'challenge_badge_translations';
                     readonly columns: readonly ['challengeId'];
                   };
                   readonly target: {
@@ -1536,6 +2057,123 @@ type ContractBase = Omit<
                   readonly source: {
                     readonly namespaceId: 'public' & NamespaceId;
                     readonly tableName: 'challenge_reviews';
+                    readonly columns: readonly ['challengeId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'challenges';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
+            readonly challenge_translations: {
+              columns: {
+                readonly challengeId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly description: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly descriptionSource: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly descriptionSourceHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly locale: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly region: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly regionSource: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly regionSourceHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly title: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly titleSource: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly titleSourceHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['challengeId', 'locale'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'challenge_translations_challengeId_idx_73b8115d';
+                  readonly prefix: 'challenge_translations_challengeId_idx';
+                  readonly columns: readonly ['challengeId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'challenge_translations';
                     readonly columns: readonly ['challengeId'];
                   };
                   readonly target: {
@@ -2206,6 +2844,141 @@ type ContractBase = Omit<
                 },
               ];
             };
+            readonly mission_translations: {
+              columns: {
+                readonly address: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly addressSource: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly addressSourceHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly createdAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly many: false;
+                };
+                readonly description: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly descriptionSource: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly descriptionSourceHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'function';
+                    readonly expression: 'autoincrement()';
+                  };
+                  readonly many: false;
+                };
+                readonly locale: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly missionId: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly qrLocationNote: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly qrLocationNoteSource: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly qrLocationNoteSourceHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly title: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly titleSource: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly titleSourceHash: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly updatedAt: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [{ readonly columns: readonly ['missionId', 'locale'] }];
+              indexes: readonly [
+                {
+                  readonly name: 'mission_translations_missionId_idx_25ef2118';
+                  readonly prefix: 'mission_translations_missionId_idx';
+                  readonly columns: readonly ['missionId'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [
+                {
+                  readonly source: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'mission_translations';
+                    readonly columns: readonly ['missionId'];
+                  };
+                  readonly target: {
+                    readonly namespaceId: 'public' & NamespaceId;
+                    readonly tableName: 'missions';
+                    readonly columns: readonly ['id'];
+                  };
+                },
+              ];
+            };
             readonly missions: {
               columns: {
                 readonly address: {
@@ -2736,6 +3509,14 @@ type ContractBase = Omit<
               readonly kind: 'valueSet';
               readonly values: readonly ['DRAFT', 'ACTIVE', 'PAUSED', 'ENDED', 'ARCHIVED'];
             };
+            readonly ContentTranslationLocale: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['EN', 'JA', 'ZH_CN'];
+            };
+            readonly ContentTranslationSource: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['MANUAL', 'AUTO'];
+            };
             readonly InstitutionApplicationStatus: {
               readonly kind: 'valueSet';
               readonly values: readonly ['PENDING', 'APPROVED', 'REJECTED'];
@@ -2763,9 +3544,17 @@ type ContractBase = Omit<
   readonly target: 'postgres';
   readonly targetFamily: 'sql';
   readonly roots: {
+    readonly badge_version_translations: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'BadgeVersionTranslation';
+    };
     readonly badge_versions: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'BadgeVersion';
+    };
+    readonly challenge_badge_translations: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ChallengeBadgeTranslation';
     };
     readonly challenge_participations: {
       readonly namespace: 'public' & NamespaceId;
@@ -2774,6 +3563,10 @@ type ContractBase = Omit<
     readonly challenge_reviews: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'ChallengeReview';
+    };
+    readonly challenge_translations: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'ChallengeTranslation';
     };
     readonly challenges: {
       readonly namespace: 'public' & NamespaceId;
@@ -2798,6 +3591,10 @@ type ContractBase = Omit<
     readonly mission_completions: {
       readonly namespace: 'public' & NamespaceId;
       readonly model: 'MissionCompletion';
+    };
+    readonly mission_translations: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'MissionTranslation';
     };
     readonly missions: { readonly namespace: 'public' & NamespaceId; readonly model: 'Mission' };
     readonly password_resets: {
@@ -2909,6 +3706,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['currentBadgeVersionId'];
                 };
               };
+              readonly translations: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'BadgeVersionTranslation';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['badgeVersionId'];
+                };
+              };
               readonly userBadges: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -2941,6 +3749,91 @@ type ContractBase = Omit<
                 readonly name: { readonly column: 'name' };
                 readonly shape: { readonly column: 'shape' };
                 readonly version: { readonly column: 'version' };
+              };
+            };
+          };
+          readonly BadgeVersionTranslation: {
+            readonly fields: {
+              readonly badgeVersionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly description: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly descriptionSource: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly descriptionSourceHash: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly locale: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly name: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly nameSource: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly nameSourceHash: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly badgeVersion: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'BadgeVersion';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['badgeVersionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'badge_version_translations';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly badgeVersionId: { readonly column: 'badgeVersionId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly description: { readonly column: 'description' };
+                readonly descriptionSource: { readonly column: 'descriptionSource' };
+                readonly descriptionSourceHash: { readonly column: 'descriptionSourceHash' };
+                readonly id: { readonly column: 'id' };
+                readonly locale: { readonly column: 'locale' };
+                readonly name: { readonly column: 'name' };
+                readonly nameSource: { readonly column: 'nameSource' };
+                readonly nameSourceHash: { readonly column: 'nameSourceHash' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
           };
@@ -3060,6 +3953,17 @@ type ContractBase = Omit<
               };
             };
             readonly relations: {
+              readonly badgeTranslations: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ChallengeBadgeTranslation';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['challengeId'];
+                };
+              };
               readonly badgeVersions: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -3128,6 +4032,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['challengeId'];
                 };
               };
+              readonly translations: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'ChallengeTranslation';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['challengeId'];
+                };
+              };
               readonly userBadges: {
                 readonly to: {
                   readonly namespace: 'public' & NamespaceId;
@@ -3168,6 +4083,91 @@ type ContractBase = Omit<
                 readonly startAt: { readonly column: 'startAt' };
                 readonly status: { readonly column: 'status' };
                 readonly title: { readonly column: 'title' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
+              };
+            };
+          };
+          readonly ChallengeBadgeTranslation: {
+            readonly fields: {
+              readonly challengeId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly description: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly descriptionSource: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly descriptionSourceHash: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly locale: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly name: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly nameSource: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly nameSourceHash: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly challenge: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Challenge';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['challengeId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'challenge_badge_translations';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly challengeId: { readonly column: 'challengeId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly description: { readonly column: 'description' };
+                readonly descriptionSource: { readonly column: 'descriptionSource' };
+                readonly descriptionSourceHash: { readonly column: 'descriptionSourceHash' };
+                readonly id: { readonly column: 'id' };
+                readonly locale: { readonly column: 'locale' };
+                readonly name: { readonly column: 'name' };
+                readonly nameSource: { readonly column: 'nameSource' };
+                readonly nameSourceHash: { readonly column: 'nameSourceHash' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
@@ -3307,6 +4307,106 @@ type ContractBase = Omit<
                 readonly rating: { readonly column: 'rating' };
                 readonly updatedAt: { readonly column: 'updatedAt' };
                 readonly userId: { readonly column: 'userId' };
+              };
+            };
+          };
+          readonly ChallengeTranslation: {
+            readonly fields: {
+              readonly challengeId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly description: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly descriptionSource: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly descriptionSourceHash: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly locale: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly region: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly regionSource: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly regionSourceHash: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly title: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly titleSource: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly titleSourceHash: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly challenge: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Challenge';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['challengeId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'challenge_translations';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly challengeId: { readonly column: 'challengeId' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly description: { readonly column: 'description' };
+                readonly descriptionSource: { readonly column: 'descriptionSource' };
+                readonly descriptionSourceHash: { readonly column: 'descriptionSourceHash' };
+                readonly id: { readonly column: 'id' };
+                readonly locale: { readonly column: 'locale' };
+                readonly region: { readonly column: 'region' };
+                readonly regionSource: { readonly column: 'regionSource' };
+                readonly regionSourceHash: { readonly column: 'regionSourceHash' };
+                readonly title: { readonly column: 'title' };
+                readonly titleSource: { readonly column: 'titleSource' };
+                readonly titleSourceHash: { readonly column: 'titleSourceHash' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
           };
@@ -3755,6 +4855,17 @@ type ContractBase = Omit<
                   readonly targetFields: readonly ['missionId'];
                 };
               };
+              readonly translations: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'MissionTranslation';
+                };
+                readonly cardinality: '1:N';
+                readonly on: {
+                  readonly localFields: readonly ['id'];
+                  readonly targetFields: readonly ['missionId'];
+                };
+              };
             };
             readonly storage: {
               readonly table: 'missions';
@@ -3846,6 +4957,121 @@ type ContractBase = Omit<
                 readonly userId: { readonly column: 'userId' };
                 readonly verificationMethod: { readonly column: 'verificationMethod' };
                 readonly verifiedAt: { readonly column: 'verifiedAt' };
+              };
+            };
+          };
+          readonly MissionTranslation: {
+            readonly fields: {
+              readonly address: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly addressSource: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly addressSourceHash: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+              readonly description: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly descriptionSource: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly descriptionSourceHash: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly locale: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly missionId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly qrLocationNote: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly qrLocationNoteSource: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly qrLocationNoteSourceHash: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly title: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly titleSource: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly titleSourceHash: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-string@1';
+                };
+              };
+            };
+            readonly relations: {
+              readonly mission: {
+                readonly to: {
+                  readonly namespace: 'public' & NamespaceId;
+                  readonly model: 'Mission';
+                };
+                readonly cardinality: 'N:1';
+                readonly nullable: false;
+                readonly on: {
+                  readonly localFields: readonly ['missionId'];
+                  readonly targetFields: readonly ['id'];
+                };
+              };
+            };
+            readonly storage: {
+              readonly table: 'mission_translations';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly address: { readonly column: 'address' };
+                readonly addressSource: { readonly column: 'addressSource' };
+                readonly addressSourceHash: { readonly column: 'addressSourceHash' };
+                readonly createdAt: { readonly column: 'createdAt' };
+                readonly description: { readonly column: 'description' };
+                readonly descriptionSource: { readonly column: 'descriptionSource' };
+                readonly descriptionSourceHash: { readonly column: 'descriptionSourceHash' };
+                readonly id: { readonly column: 'id' };
+                readonly locale: { readonly column: 'locale' };
+                readonly missionId: { readonly column: 'missionId' };
+                readonly qrLocationNote: { readonly column: 'qrLocationNote' };
+                readonly qrLocationNoteSource: { readonly column: 'qrLocationNoteSource' };
+                readonly qrLocationNoteSourceHash: { readonly column: 'qrLocationNoteSourceHash' };
+                readonly title: { readonly column: 'title' };
+                readonly titleSource: { readonly column: 'titleSource' };
+                readonly titleSourceHash: { readonly column: 'titleSourceHash' };
+                readonly updatedAt: { readonly column: 'updatedAt' };
               };
             };
           };
@@ -4232,6 +5458,21 @@ type ContractBase = Omit<
               { readonly name: 'ARCHIVED'; readonly value: 'ARCHIVED' },
             ];
           };
+          readonly ContentTranslationLocale: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'EN'; readonly value: 'EN' },
+              { readonly name: 'JA'; readonly value: 'JA' },
+              { readonly name: 'ZH_CN'; readonly value: 'ZH_CN' },
+            ];
+          };
+          readonly ContentTranslationSource: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'MANUAL'; readonly value: 'MANUAL' },
+              { readonly name: 'AUTO'; readonly value: 'AUTO' },
+            ];
+          };
           readonly InstitutionApplicationStatus: {
             readonly codecId: 'pg/text@1';
             readonly members: readonly [
@@ -4294,6 +5535,15 @@ type ContractBase = Omit<
             { readonly name: 'ENDED'; readonly value: 'ENDED' },
             { readonly name: 'ARCHIVED'; readonly value: 'ARCHIVED' },
           ];
+          readonly ContentTranslationLocale: readonly [
+            { readonly name: 'EN'; readonly value: 'EN' },
+            { readonly name: 'JA'; readonly value: 'JA' },
+            { readonly name: 'ZH_CN'; readonly value: 'ZH_CN' },
+          ];
+          readonly ContentTranslationSource: readonly [
+            { readonly name: 'MANUAL'; readonly value: 'MANUAL' },
+            { readonly name: 'AUTO'; readonly value: 'AUTO' },
+          ];
           readonly InstitutionApplicationStatus: readonly [
             { readonly name: 'PENDING'; readonly value: 'PENDING' },
             { readonly name: 'APPROVED'; readonly value: 'APPROVED' },
@@ -4353,7 +5603,34 @@ type ContractBase = Omit<
           readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
           readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
           readonly ref: {
+            readonly entry: 'badge_version_translations';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'challenge_badge_translations';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
             readonly entry: 'challenge_reviews';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'challenge_translations';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };
@@ -4390,6 +5667,15 @@ type ContractBase = Omit<
           readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
           readonly ref: {
             readonly entry: 'institutions';
+            readonly field: 'updatedAt';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly onUpdate: { readonly id: 'timestampNow'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'mission_translations';
             readonly field: 'updatedAt';
             readonly namespace: 'public';
           };

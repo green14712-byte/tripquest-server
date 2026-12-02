@@ -1,0 +1,326 @@
+[
+  {
+    "id": "table.badge_version_translations",
+    "label": "Create table \"badge_version_translations\"",
+    "summary": "Creates table \"badge_version_translations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "badge_version_translations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"badge_version_translations\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"badge_version_translations\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"badge_version_translations\"",
+        "sql": "CREATE TABLE \"public\".\"badge_version_translations\" (\n  \"badgeVersionId\" int4 NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"description\" text,\n  \"descriptionSource\" text,\n  \"descriptionSourceHash\" text,\n  \"id\" SERIAL NOT NULL,\n  \"locale\" text NOT NULL,\n  \"name\" text,\n  \"nameSource\" text,\n  \"nameSourceHash\" text,\n  \"updatedAt\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"badge_version_translations_descriptionSource_check_2a0a8cb2\" CHECK (\"descriptionSource\" IN ('MANUAL', 'AUTO')),\n  CONSTRAINT \"badge_version_translations_locale_check_a7dea4a8\" CHECK (\"locale\" IN ('EN', 'JA', 'ZH_CN')),\n  CONSTRAINT \"badge_version_translations_nameSource_check_4cdafabb\" CHECK (\"nameSource\" IN ('MANUAL', 'AUTO'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"badge_version_translations\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"badge_version_translations\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.challenge_badge_translations",
+    "label": "Create table \"challenge_badge_translations\"",
+    "summary": "Creates table \"challenge_badge_translations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "challenge_badge_translations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"challenge_badge_translations\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"challenge_badge_translations\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"challenge_badge_translations\"",
+        "sql": "CREATE TABLE \"public\".\"challenge_badge_translations\" (\n  \"challengeId\" int4 NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"description\" text,\n  \"descriptionSource\" text,\n  \"descriptionSourceHash\" text,\n  \"id\" SERIAL NOT NULL,\n  \"locale\" text NOT NULL,\n  \"name\" text,\n  \"nameSource\" text,\n  \"nameSourceHash\" text,\n  \"updatedAt\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"challenge_badge_translations_descriptionSource_check_2a0a8cb2\" CHECK (\"descriptionSource\" IN ('MANUAL', 'AUTO')),\n  CONSTRAINT \"challenge_badge_translations_locale_check_a7dea4a8\" CHECK (\"locale\" IN ('EN', 'JA', 'ZH_CN')),\n  CONSTRAINT \"challenge_badge_translations_nameSource_check_4cdafabb\" CHECK (\"nameSource\" IN ('MANUAL', 'AUTO'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"challenge_badge_translations\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"challenge_badge_translations\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.badge_version_translations.badge_version_translations_badgeVersionId_locale_key",
+    "label": "Add unique constraint on \"badge_version_translations\" (badgeVersionId, locale)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "badge_version_translations_badgeVersionId_locale_key",
+        "table": "badge_version_translations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"badge_version_translations_badgeVersionId_locale_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "badge_version_translations_badgeVersionId_locale_key",
+          "public",
+          "\"public\".\"badge_version_translations\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"badge_version_translations_badgeVersionId_locale_key\"",
+        "sql": "ALTER TABLE \"public\".\"badge_version_translations\" ADD CONSTRAINT \"badge_version_translations_badgeVersionId_locale_key\" UNIQUE (\"badgeVersionId\", \"locale\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"badge_version_translations_badgeVersionId_locale_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "badge_version_translations_badgeVersionId_locale_key",
+          "public",
+          "\"public\".\"badge_version_translations\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.challenge_badge_translations.challenge_badge_translations_challengeId_locale_key",
+    "label": "Add unique constraint on \"challenge_badge_translations\" (challengeId, locale)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "challenge_badge_translations_challengeId_locale_key",
+        "table": "challenge_badge_translations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"challenge_badge_translations_challengeId_locale_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "challenge_badge_translations_challengeId_locale_key",
+          "public",
+          "\"public\".\"challenge_badge_translations\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"challenge_badge_translations_challengeId_locale_key\"",
+        "sql": "ALTER TABLE \"public\".\"challenge_badge_translations\" ADD CONSTRAINT \"challenge_badge_translations_challengeId_locale_key\" UNIQUE (\"challengeId\", \"locale\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"challenge_badge_translations_challengeId_locale_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "challenge_badge_translations_challengeId_locale_key",
+          "public",
+          "\"public\".\"challenge_badge_translations\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.badge_version_translations.badge_version_translations_badgeVersionId_idx_84875d7a",
+    "label": "Create index \"badge_version_translations_badgeVersionId_idx_84875d7a\" on \"badge_version_translations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "badge_version_translations_badgeVersionId_idx_84875d7a",
+        "table": "badge_version_translations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"badge_version_translations_badgeVersionId_idx_84875d7a\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"badge_version_translations_badgeVersionId_idx_84875d7a\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"badge_version_translations_badgeVersionId_idx_84875d7a\"",
+        "sql": "CREATE INDEX \"badge_version_translations_badgeVersionId_idx_84875d7a\" ON \"public\".\"badge_version_translations\" (\"badgeVersionId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"badge_version_translations_badgeVersionId_idx_84875d7a\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"badge_version_translations_badgeVersionId_idx_84875d7a\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.challenge_badge_translations.challenge_badge_translations_challengeId_idx_73b8115d",
+    "label": "Create index \"challenge_badge_translations_challengeId_idx_73b8115d\" on \"challenge_badge_translations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "challenge_badge_translations_challengeId_idx_73b8115d",
+        "table": "challenge_badge_translations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"challenge_badge_translations_challengeId_idx_73b8115d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"challenge_badge_translations_challengeId_idx_73b8115d\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"challenge_badge_translations_challengeId_idx_73b8115d\"",
+        "sql": "CREATE INDEX \"challenge_badge_translations_challengeId_idx_73b8115d\" ON \"public\".\"challenge_badge_translations\" (\"challengeId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"challenge_badge_translations_challengeId_idx_73b8115d\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"challenge_badge_translations_challengeId_idx_73b8115d\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.badge_version_translations.badge_version_translations_badgeVersionId_fkey",
+    "label": "Add foreign key \"badge_version_translations_badgeVersionId_fkey\" on \"badge_version_translations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "badge_version_translations_badgeVersionId_fkey",
+        "table": "badge_version_translations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"badge_version_translations_badgeVersionId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "badge_version_translations_badgeVersionId_fkey",
+          "public",
+          "\"public\".\"badge_version_translations\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"badge_version_translations_badgeVersionId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"badge_version_translations\"\nADD CONSTRAINT \"badge_version_translations_badgeVersionId_fkey\"\nFOREIGN KEY (\"badgeVersionId\")\nREFERENCES \"public\".\"badge_versions\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"badge_version_translations_badgeVersionId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "badge_version_translations_badgeVersionId_fkey",
+          "public",
+          "\"public\".\"badge_version_translations\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.challenge_badge_translations.challenge_badge_translations_challengeId_fkey",
+    "label": "Add foreign key \"challenge_badge_translations_challengeId_fkey\" on \"challenge_badge_translations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "challenge_badge_translations_challengeId_fkey",
+        "table": "challenge_badge_translations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"challenge_badge_translations_challengeId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "challenge_badge_translations_challengeId_fkey",
+          "public",
+          "\"public\".\"challenge_badge_translations\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"challenge_badge_translations_challengeId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"challenge_badge_translations\"\nADD CONSTRAINT \"challenge_badge_translations_challengeId_fkey\"\nFOREIGN KEY (\"challengeId\")\nREFERENCES \"public\".\"challenges\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"challenge_badge_translations_challengeId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "challenge_badge_translations_challengeId_fkey",
+          "public",
+          "\"public\".\"challenge_badge_translations\""
+        ]
+      }
+    ]
+  }
+]

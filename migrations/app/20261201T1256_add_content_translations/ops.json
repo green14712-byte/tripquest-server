@@ -1,0 +1,326 @@
+[
+  {
+    "id": "table.challenge_translations",
+    "label": "Create table \"challenge_translations\"",
+    "summary": "Creates table \"challenge_translations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "challenge_translations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"challenge_translations\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"challenge_translations\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"challenge_translations\"",
+        "sql": "CREATE TABLE \"public\".\"challenge_translations\" (\n  \"challengeId\" int4 NOT NULL,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"description\" text,\n  \"descriptionSource\" text,\n  \"descriptionSourceHash\" text,\n  \"id\" SERIAL NOT NULL,\n  \"locale\" text NOT NULL,\n  \"region\" text,\n  \"regionSource\" text,\n  \"regionSourceHash\" text,\n  \"title\" text,\n  \"titleSource\" text,\n  \"titleSourceHash\" text,\n  \"updatedAt\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"challenge_translations_descriptionSource_check_2a0a8cb2\" CHECK (\"descriptionSource\" IN ('MANUAL', 'AUTO')),\n  CONSTRAINT \"challenge_translations_locale_check_a7dea4a8\" CHECK (\"locale\" IN ('EN', 'JA', 'ZH_CN')),\n  CONSTRAINT \"challenge_translations_regionSource_check_e8f30c2f\" CHECK (\"regionSource\" IN ('MANUAL', 'AUTO')),\n  CONSTRAINT \"challenge_translations_titleSource_check_b6f3106d\" CHECK (\"titleSource\" IN ('MANUAL', 'AUTO'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"challenge_translations\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"challenge_translations\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "table.mission_translations",
+    "label": "Create table \"mission_translations\"",
+    "summary": "Creates table \"mission_translations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "mission_translations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"mission_translations\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"mission_translations\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"mission_translations\"",
+        "sql": "CREATE TABLE \"public\".\"mission_translations\" (\n  \"address\" text,\n  \"addressSource\" text,\n  \"addressSourceHash\" text,\n  \"createdAt\" timestamptz DEFAULT (now()) NOT NULL,\n  \"description\" text,\n  \"descriptionSource\" text,\n  \"descriptionSourceHash\" text,\n  \"id\" SERIAL NOT NULL,\n  \"locale\" text NOT NULL,\n  \"missionId\" int4 NOT NULL,\n  \"qrLocationNote\" text,\n  \"qrLocationNoteSource\" text,\n  \"qrLocationNoteSourceHash\" text,\n  \"title\" text,\n  \"titleSource\" text,\n  \"titleSourceHash\" text,\n  \"updatedAt\" timestamptz NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"mission_translations_addressSource_check_e272aca5\" CHECK (\"addressSource\" IN ('MANUAL', 'AUTO')),\n  CONSTRAINT \"mission_translations_descriptionSource_check_2a0a8cb2\" CHECK (\"descriptionSource\" IN ('MANUAL', 'AUTO')),\n  CONSTRAINT \"mission_translations_locale_check_a7dea4a8\" CHECK (\"locale\" IN ('EN', 'JA', 'ZH_CN')),\n  CONSTRAINT \"mission_translations_qrLocationNoteSource_check_6eb785eb\" CHECK (\"qrLocationNoteSource\" IN ('MANUAL', 'AUTO')),\n  CONSTRAINT \"mission_translations_titleSource_check_b6f3106d\" CHECK (\"titleSource\" IN ('MANUAL', 'AUTO'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"mission_translations\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"mission_translations\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.challenge_translations.challenge_translations_challengeId_locale_key",
+    "label": "Add unique constraint on \"challenge_translations\" (challengeId, locale)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "challenge_translations_challengeId_locale_key",
+        "table": "challenge_translations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"challenge_translations_challengeId_locale_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "challenge_translations_challengeId_locale_key",
+          "public",
+          "\"public\".\"challenge_translations\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"challenge_translations_challengeId_locale_key\"",
+        "sql": "ALTER TABLE \"public\".\"challenge_translations\" ADD CONSTRAINT \"challenge_translations_challengeId_locale_key\" UNIQUE (\"challengeId\", \"locale\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"challenge_translations_challengeId_locale_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "challenge_translations_challengeId_locale_key",
+          "public",
+          "\"public\".\"challenge_translations\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.mission_translations.mission_translations_missionId_locale_key",
+    "label": "Add unique constraint on \"mission_translations\" (missionId, locale)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "mission_translations_missionId_locale_key",
+        "table": "mission_translations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"mission_translations_missionId_locale_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "mission_translations_missionId_locale_key",
+          "public",
+          "\"public\".\"mission_translations\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"mission_translations_missionId_locale_key\"",
+        "sql": "ALTER TABLE \"public\".\"mission_translations\" ADD CONSTRAINT \"mission_translations_missionId_locale_key\" UNIQUE (\"missionId\", \"locale\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify constraint \"mission_translations_missionId_locale_key\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "mission_translations_missionId_locale_key",
+          "public",
+          "\"public\".\"mission_translations\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.challenge_translations.challenge_translations_challengeId_idx_73b8115d",
+    "label": "Create index \"challenge_translations_challengeId_idx_73b8115d\" on \"challenge_translations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "challenge_translations_challengeId_idx_73b8115d",
+        "table": "challenge_translations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"challenge_translations_challengeId_idx_73b8115d\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"challenge_translations_challengeId_idx_73b8115d\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"challenge_translations_challengeId_idx_73b8115d\"",
+        "sql": "CREATE INDEX \"challenge_translations_challengeId_idx_73b8115d\" ON \"public\".\"challenge_translations\" (\"challengeId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"challenge_translations_challengeId_idx_73b8115d\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"challenge_translations_challengeId_idx_73b8115d\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.mission_translations.mission_translations_missionId_idx_25ef2118",
+    "label": "Create index \"mission_translations_missionId_idx_25ef2118\" on \"mission_translations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "mission_translations_missionId_idx_25ef2118",
+        "table": "mission_translations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"mission_translations_missionId_idx_25ef2118\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": [
+          "\"public\".\"mission_translations_missionId_idx_25ef2118\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"mission_translations_missionId_idx_25ef2118\"",
+        "sql": "CREATE INDEX \"mission_translations_missionId_idx_25ef2118\" ON \"public\".\"mission_translations\" (\"missionId\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"mission_translations_missionId_idx_25ef2118\" exists",
+        "sql": "SELECT (to_regclass($1)) IS NOT NULL AS \"result\"",
+        "params": [
+          "\"public\".\"mission_translations_missionId_idx_25ef2118\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.challenge_translations.challenge_translations_challengeId_fkey",
+    "label": "Add foreign key \"challenge_translations_challengeId_fkey\" on \"challenge_translations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "challenge_translations_challengeId_fkey",
+        "table": "challenge_translations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"challenge_translations_challengeId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "challenge_translations_challengeId_fkey",
+          "public",
+          "\"public\".\"challenge_translations\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"challenge_translations_challengeId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"challenge_translations\"\nADD CONSTRAINT \"challenge_translations_challengeId_fkey\"\nFOREIGN KEY (\"challengeId\")\nREFERENCES \"public\".\"challenges\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"challenge_translations_challengeId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "challenge_translations_challengeId_fkey",
+          "public",
+          "\"public\".\"challenge_translations\""
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.mission_translations.mission_translations_missionId_fkey",
+    "label": "Add foreign key \"mission_translations_missionId_fkey\" on \"mission_translations\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "mission_translations_missionId_fkey",
+        "table": "mission_translations"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"mission_translations_missionId_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "mission_translations_missionId_fkey",
+          "public",
+          "\"public\".\"mission_translations\""
+        ]
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"mission_translations_missionId_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"mission_translations\"\nADD CONSTRAINT \"mission_translations_missionId_fkey\"\nFOREIGN KEY (\"missionId\")\nREFERENCES \"public\".\"missions\" (\"id\")\nON DELETE CASCADE"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"mission_translations_missionId_fkey\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "mission_translations_missionId_fkey",
+          "public",
+          "\"public\".\"mission_translations\""
+        ]
+      }
+    ]
+  }
+]

@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  HttpStatus,
   Injectable,
   InternalServerErrorException,
   NotFoundException,
@@ -24,8 +25,15 @@ import { UpdateMissionDto } from './dto/update-mission.dto';
 
 import { decryptQrToken, encryptQrToken } from './mission-qr-crypto';
 
+import { createApiError } from '../common/errors/api-error';
+
+import { ErrorCode } from '../common/errors/error-codes';
+
 @Injectable()
 export class MissionsService {
+  /*
+   * QR 토큰 생성
+   */
   private createQrToken() {
     const qrToken = randomBytes(32).toString('hex');
 
@@ -50,12 +58,20 @@ export class MissionsService {
 
     if (status === 'ACTIVE') {
       throw new ConflictException(
-        '운영 중인 Challenge에서는 Mission을 변경할 수 없습니다. 먼저 Challenge 운영을 중단해주세요.',
+        createApiError(
+          HttpStatus.CONFLICT,
+          ErrorCode.MISSION_MANAGEMENT_ACTIVE_LOCKED,
+          '운영 중인 Challenge에서는 Mission을 변경할 수 없습니다. 먼저 Challenge 운영을 중단해주세요.',
+        ),
       );
     }
 
     throw new ConflictException(
-      '최종 종료되거나 보관된 Challenge에서는 Mission을 변경할 수 없습니다.',
+      createApiError(
+        HttpStatus.CONFLICT,
+        ErrorCode.MISSION_MANAGEMENT_CLOSED_LOCKED,
+        '최종 종료되거나 보관된 Challenge에서는 Mission을 변경할 수 없습니다.',
+      ),
     );
   }
 
@@ -69,7 +85,13 @@ export class MissionsService {
     });
 
     if (!mission) {
-      throw new NotFoundException('Mission을 찾을 수 없습니다.');
+      throw new NotFoundException(
+        createApiError(
+          HttpStatus.NOT_FOUND,
+          ErrorCode.MISSION_NOT_FOUND,
+          'Mission을 찾을 수 없습니다.',
+        ),
+      );
     }
 
     const challenge = await db.orm.public.Challenge.first({
@@ -78,12 +100,22 @@ export class MissionsService {
 
     if (!challenge) {
       throw new NotFoundException(
-        'Mission에 연결된 Challenge를 찾을 수 없습니다.',
+        createApiError(
+          HttpStatus.NOT_FOUND,
+          ErrorCode.MISSION_CHALLENGE_NOT_FOUND,
+          'Mission에 연결된 Challenge를 찾을 수 없습니다.',
+        ),
       );
     }
 
     if (challenge.institutionId !== institutionId) {
-      throw new ForbiddenException('본인 기관의 Mission만 관리할 수 있습니다.');
+      throw new ForbiddenException(
+        createApiError(
+          HttpStatus.FORBIDDEN,
+          ErrorCode.MISSION_OWNERSHIP_REQUIRED,
+          '본인 기관의 Mission만 관리할 수 있습니다.',
+        ),
+      );
     }
 
     return {
@@ -101,12 +133,22 @@ export class MissionsService {
   }) {
     if (mission.verificationMode === 'LOCATION_ONLY') {
       throw new BadRequestException(
-        '위치 인증 전용 Mission에는 QR이 없습니다.',
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.MISSION_QR_NOT_SUPPORTED,
+          '위치 인증 전용 Mission에는 QR이 없습니다.',
+        ),
       );
     }
 
     if (!mission.qrTokenHash) {
-      throw new ConflictException('아직 QR이 발급되지 않은 Mission입니다.');
+      throw new ConflictException(
+        createApiError(
+          HttpStatus.CONFLICT,
+          ErrorCode.MISSION_QR_NOT_ISSUED,
+          '아직 QR이 발급되지 않은 Mission입니다.',
+        ),
+      );
     }
   }
 
@@ -134,12 +176,22 @@ export class MissionsService {
     });
 
     if (!challenge) {
-      throw new NotFoundException('Challenge를 찾을 수 없습니다.');
+      throw new NotFoundException(
+        createApiError(
+          HttpStatus.NOT_FOUND,
+          ErrorCode.CHALLENGE_NOT_FOUND,
+          'Challenge를 찾을 수 없습니다.',
+        ),
+      );
     }
 
     if (challenge.institutionId !== institutionId) {
       throw new ForbiddenException(
-        '본인 기관의 Challenge에만 Mission을 생성할 수 있습니다.',
+        createApiError(
+          HttpStatus.FORBIDDEN,
+          ErrorCode.CHALLENGE_OWNERSHIP_REQUIRED,
+          '본인 기관의 Challenge에만 Mission을 생성할 수 있습니다.',
+        ),
       );
     }
 
@@ -313,19 +365,35 @@ export class MissionsService {
       !hasSortOrder
     ) {
       throw new BadRequestException(
-        '수정할 Mission 정보를 하나 이상 입력해주세요.',
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.MISSION_UPDATE_FIELDS_REQUIRED,
+          '수정할 Mission 정보를 하나 이상 입력해주세요.',
+        ),
       );
     }
 
     if (hasLatitude !== hasLongitude) {
-      throw new BadRequestException('위도와 경도는 함께 입력해주세요.');
+      throw new BadRequestException(
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.MISSION_COORDINATES_REQUIRED_TOGETHER,
+          '위도와 경도는 함께 입력해주세요.',
+        ),
+      );
     }
 
     const nextTitle =
       dto.title !== undefined ? dto.title.trim() : mission.title;
 
     if (!nextTitle) {
-      throw new BadRequestException('Mission 제목을 입력해주세요.');
+      throw new BadRequestException(
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.MISSION_TITLE_REQUIRED,
+          'Mission 제목을 입력해주세요.',
+        ),
+      );
     }
 
     const nextDescription =
@@ -381,7 +449,11 @@ export class MissionsService {
 
       if (!nextQrLocationNote) {
         throw new BadRequestException(
-          'QR을 사용하는 Mission은 QR 설치 위치를 입력해주세요.',
+          createApiError(
+            HttpStatus.BAD_REQUEST,
+            ErrorCode.MISSION_QR_LOCATION_REQUIRED,
+            'QR을 사용하는 Mission은 QR 설치 위치를 입력해주세요.',
+          ),
         );
       }
     } else {
@@ -457,7 +529,13 @@ export class MissionsService {
     });
 
     if (!updatedMission) {
-      throw new NotFoundException('수정할 Mission을 찾을 수 없습니다.');
+      throw new NotFoundException(
+        createApiError(
+          HttpStatus.NOT_FOUND,
+          ErrorCode.MISSION_NOT_FOUND,
+          '수정할 Mission을 찾을 수 없습니다.',
+        ),
+      );
     }
 
     return {
@@ -522,7 +600,13 @@ export class MissionsService {
     const { mission } = await this.getOwnedMission(missionId, institutionId);
 
     if (!mission.photoImageKey) {
-      throw new NotFoundException('등록된 Mission 대표사진이 없습니다.');
+      throw new NotFoundException(
+        createApiError(
+          HttpStatus.NOT_FOUND,
+          ErrorCode.MISSION_PHOTO_NOT_FOUND,
+          '등록된 Mission 대표사진이 없습니다.',
+        ),
+      );
     }
 
     try {
@@ -551,7 +635,11 @@ export class MissionsService {
       };
     } catch {
       throw new InternalServerErrorException(
-        'Mission 대표사진 URL을 생성할 수 없습니다.',
+        createApiError(
+          HttpStatus.INTERNAL_SERVER_ERROR,
+          ErrorCode.MISSION_PHOTO_URL_FAILED,
+          'Mission 대표사진 URL을 생성할 수 없습니다.',
+        ),
       );
     }
   }
@@ -579,7 +667,13 @@ export class MissionsService {
     this.ensureMissionManagementAllowed(challenge.status);
 
     if (!file) {
-      throw new BadRequestException('등록할 Mission 대표사진을 선택해주세요.');
+      throw new BadRequestException(
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.MISSION_PHOTO_REQUIRED,
+          '등록할 Mission 대표사진을 선택해주세요.',
+        ),
+      );
     }
 
     /*
@@ -596,19 +690,30 @@ export class MissionsService {
           ? error.message
           : 'Mission 대표사진이 올바르지 않습니다.';
 
-      throw new BadRequestException(message);
+      throw new BadRequestException(
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.MISSION_PHOTO_INVALID,
+          message,
+        ),
+      );
     }
 
     let newPhotoImageKey: string;
 
     try {
       newPhotoImageKey = await uploadMissionPhoto(mission.id, file);
-    } catch (error) {
-      const message =
-        error instanceof Error ? error.message : '알 수 없는 오류';
-
+    } catch {
+      /*
+       * Storage 내부 오류 메시지를
+       * 클라이언트에 직접 전달하지 않는다.
+       */
       throw new InternalServerErrorException(
-        `Mission 대표사진 업로드에 실패했습니다: ${message}`,
+        createApiError(
+          HttpStatus.INTERNAL_SERVER_ERROR,
+          ErrorCode.MISSION_PHOTO_UPLOAD_FAILED,
+          'Mission 대표사진 업로드에 실패했습니다.',
+        ),
       );
     }
 
@@ -623,7 +728,11 @@ export class MissionsService {
 
       if (!updatedMission) {
         throw new NotFoundException(
-          '대표사진을 변경할 Mission을 찾을 수 없습니다.',
+          createApiError(
+            HttpStatus.NOT_FOUND,
+            ErrorCode.MISSION_NOT_FOUND,
+            '대표사진을 변경할 Mission을 찾을 수 없습니다.',
+          ),
         );
       }
     } catch (error) {
@@ -670,6 +779,7 @@ export class MissionsService {
     } catch {
       /*
        * 파일 저장과 DB 연결 자체는 성공했다.
+       *
        * Signed URL 생성 실패 때문에
        * 등록 요청 전체를 실패시키지는 않는다.
        */
@@ -716,7 +826,13 @@ export class MissionsService {
     this.ensureMissionManagementAllowed(challenge.status);
 
     if (!mission.photoImageKey) {
-      throw new NotFoundException('삭제할 Mission 대표사진이 없습니다.');
+      throw new NotFoundException(
+        createApiError(
+          HttpStatus.NOT_FOUND,
+          ErrorCode.MISSION_PHOTO_NOT_FOUND,
+          '삭제할 Mission 대표사진이 없습니다.',
+        ),
+      );
     }
 
     const oldPhotoImageKey = mission.photoImageKey;
@@ -729,7 +845,11 @@ export class MissionsService {
 
     if (!updatedMission) {
       throw new NotFoundException(
-        '대표사진을 삭제할 Mission을 찾을 수 없습니다.',
+        createApiError(
+          HttpStatus.NOT_FOUND,
+          ErrorCode.MISSION_NOT_FOUND,
+          '대표사진을 삭제할 Mission을 찾을 수 없습니다.',
+        ),
       );
     }
 
@@ -798,7 +918,11 @@ export class MissionsService {
 
     if (completion) {
       throw new ConflictException(
-        '이 Mission을 완료한 사용자가 있어 삭제할 수 없습니다. 기존 기록 보존을 위해 Mission 비활성화를 사용해주세요.',
+        createApiError(
+          HttpStatus.CONFLICT,
+          ErrorCode.MISSION_DELETE_HAS_COMPLETION,
+          '이 Mission을 완료한 사용자가 있어 삭제할 수 없습니다. 기존 기록 보존을 위해 Mission 비활성화를 사용해주세요.',
+        ),
       );
     }
 
@@ -851,7 +975,13 @@ export class MissionsService {
     this.ensureMissionManagementAllowed(challenge.status);
 
     if (mission.status === 'INACTIVE') {
-      throw new ConflictException('이미 비활성화된 Mission입니다.');
+      throw new ConflictException(
+        createApiError(
+          HttpStatus.CONFLICT,
+          ErrorCode.MISSION_ALREADY_INACTIVE,
+          '이미 비활성화된 Mission입니다.',
+        ),
+      );
     }
 
     const updatedMission = await db.orm.public.Mission.where({
@@ -861,7 +991,13 @@ export class MissionsService {
     });
 
     if (!updatedMission) {
-      throw new NotFoundException('비활성화할 Mission을 찾을 수 없습니다.');
+      throw new NotFoundException(
+        createApiError(
+          HttpStatus.NOT_FOUND,
+          ErrorCode.MISSION_NOT_FOUND,
+          '비활성화할 Mission을 찾을 수 없습니다.',
+        ),
+      );
     }
 
     return {
@@ -902,7 +1038,13 @@ export class MissionsService {
     this.ensureMissionManagementAllowed(challenge.status);
 
     if (mission.status === 'ACTIVE') {
-      throw new ConflictException('이미 활성화된 Mission입니다.');
+      throw new ConflictException(
+        createApiError(
+          HttpStatus.CONFLICT,
+          ErrorCode.MISSION_ALREADY_ACTIVE,
+          '이미 활성화된 Mission입니다.',
+        ),
+      );
     }
 
     const updatedMission = await db.orm.public.Mission.where({
@@ -912,7 +1054,13 @@ export class MissionsService {
     });
 
     if (!updatedMission) {
-      throw new NotFoundException('활성화할 Mission을 찾을 수 없습니다.');
+      throw new NotFoundException(
+        createApiError(
+          HttpStatus.NOT_FOUND,
+          ErrorCode.MISSION_NOT_FOUND,
+          '활성화할 Mission을 찾을 수 없습니다.',
+        ),
+      );
     }
 
     return {
@@ -951,7 +1099,11 @@ export class MissionsService {
 
     if (!mission.qrTokenEncrypted) {
       throw new ConflictException(
-        '기존 방식으로 생성된 QR은 다시 확인할 수 없습니다. Challenge 운영을 중단한 뒤 QR을 재발급해주세요.',
+        createApiError(
+          HttpStatus.CONFLICT,
+          ErrorCode.MISSION_QR_LEGACY_REISSUE_REQUIRED,
+          '기존 방식으로 생성된 QR은 다시 확인할 수 없습니다. Challenge 운영을 중단한 뒤 QR을 재발급해주세요.',
+        ),
       );
     }
 
@@ -960,7 +1112,13 @@ export class MissionsService {
     try {
       qrToken = decryptQrToken(mission.qrTokenEncrypted);
     } catch {
-      throw new InternalServerErrorException('QR 데이터를 불러올 수 없습니다.');
+      throw new InternalServerErrorException(
+        createApiError(
+          HttpStatus.INTERNAL_SERVER_ERROR,
+          ErrorCode.MISSION_QR_DECRYPT_FAILED,
+          'QR 데이터를 불러올 수 없습니다.',
+        ),
+      );
     }
 
     const decryptedTokenHash = createHash('sha256')
@@ -969,7 +1127,11 @@ export class MissionsService {
 
     if (decryptedTokenHash !== mission.qrTokenHash) {
       throw new InternalServerErrorException(
-        'QR 데이터의 무결성을 확인할 수 없습니다.',
+        createApiError(
+          HttpStatus.INTERNAL_SERVER_ERROR,
+          ErrorCode.MISSION_QR_INTEGRITY_FAILED,
+          'QR 데이터의 무결성을 확인할 수 없습니다.',
+        ),
       );
     }
 
@@ -1016,7 +1178,11 @@ export class MissionsService {
 
     if (mission.verificationMode === 'LOCATION_ONLY') {
       throw new BadRequestException(
-        '위치 인증 전용 Mission에는 QR을 발급할 수 없습니다.',
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.MISSION_QR_NOT_SUPPORTED,
+          '위치 인증 전용 Mission에는 QR을 발급할 수 없습니다.',
+        ),
       );
     }
 
@@ -1035,7 +1201,13 @@ export class MissionsService {
     });
 
     if (!updatedMission) {
-      throw new NotFoundException('QR을 발급할 Mission을 찾을 수 없습니다.');
+      throw new NotFoundException(
+        createApiError(
+          HttpStatus.NOT_FOUND,
+          ErrorCode.MISSION_NOT_FOUND,
+          'QR을 발급할 Mission을 찾을 수 없습니다.',
+        ),
+      );
     }
 
     return {
@@ -1082,7 +1254,13 @@ export class MissionsService {
     this.ensureQrAvailable(mission);
 
     if (mission.qrActive) {
-      throw new ConflictException('이미 활성화된 QR입니다.');
+      throw new ConflictException(
+        createApiError(
+          HttpStatus.CONFLICT,
+          ErrorCode.MISSION_QR_ALREADY_ACTIVE,
+          '이미 활성화된 QR입니다.',
+        ),
+      );
     }
 
     const updatedMission = await db.orm.public.Mission.where({
@@ -1092,7 +1270,13 @@ export class MissionsService {
     });
 
     if (!updatedMission) {
-      throw new NotFoundException('QR을 활성화할 Mission을 찾을 수 없습니다.');
+      throw new NotFoundException(
+        createApiError(
+          HttpStatus.NOT_FOUND,
+          ErrorCode.MISSION_NOT_FOUND,
+          'QR을 활성화할 Mission을 찾을 수 없습니다.',
+        ),
+      );
     }
 
     return {
@@ -1133,7 +1317,13 @@ export class MissionsService {
     this.ensureQrAvailable(mission);
 
     if (!mission.qrActive) {
-      throw new ConflictException('이미 비활성화된 QR입니다.');
+      throw new ConflictException(
+        createApiError(
+          HttpStatus.CONFLICT,
+          ErrorCode.MISSION_QR_ALREADY_INACTIVE,
+          '이미 비활성화된 QR입니다.',
+        ),
+      );
     }
 
     const updatedMission = await db.orm.public.Mission.where({
@@ -1144,7 +1334,11 @@ export class MissionsService {
 
     if (!updatedMission) {
       throw new NotFoundException(
-        'QR을 비활성화할 Mission을 찾을 수 없습니다.',
+        createApiError(
+          HttpStatus.NOT_FOUND,
+          ErrorCode.MISSION_NOT_FOUND,
+          'QR을 비활성화할 Mission을 찾을 수 없습니다.',
+        ),
       );
     }
 

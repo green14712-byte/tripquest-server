@@ -14,15 +14,21 @@ import { MissionCompletionsModule } from './mission-completions/mission-completi
 import { UserBadgesModule } from './user-badges/user-badges.module';
 import { ChallengeReviewsModule } from './challenge-reviews/challenge-reviews.module';
 
+import { ContentTranslationsModule } from './content-translations/content-translations.module';
+
 @Module({
   imports: [
     ConfigModule.forRoot({
       isGlobal: true,
     }),
+
     InstitutionsModule,
     MailModule,
     AuthModule,
     InstitutionApplicationsModule,
+
+    ContentTranslationsModule,
+
     ChallengesModule,
     MissionsModule,
     ChallengeParticipationsModule,
@@ -30,7 +36,9 @@ import { ChallengeReviewsModule } from './challenge-reviews/challenge-reviews.mo
     UserBadgesModule,
     ChallengeReviewsModule,
   ],
+
   controllers: [AppController],
+
   providers: [AppService],
 })
 export class AppModule {}

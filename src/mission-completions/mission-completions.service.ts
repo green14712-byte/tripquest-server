@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  HttpStatus,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -20,7 +21,29 @@ import {
   validateMissionCompletionPhotoFile,
 } from '../storage/supabase-storage';
 
+import {
+  createApiError,
+  type ApiErrorDetails,
+} from '../common/errors/api-error';
+
+import { ErrorCode, type ErrorCodeValue } from '../common/errors/error-codes';
+
 import { VerifyMissionDto } from './dto/verify-mission.dto';
+
+/*
+ * 위치 인증 실패 정보
+ *
+ * 기존 한국어 메시지와 함께
+ * 다국어 번역에 필요한 오류 코드 및
+ * 세부 데이터를 보존한다.
+ */
+type LocationVerificationFailure = {
+  code: ErrorCodeValue;
+
+  message: string;
+
+  details?: ApiErrorDetails;
+};
 
 @Injectable()
 export class MissionCompletionsService {
@@ -48,7 +71,13 @@ export class MissionCompletionsService {
       });
 
       if (!mission) {
-        throw new NotFoundException('미션을 찾을 수 없습니다.');
+        throw new NotFoundException(
+          createApiError(
+            HttpStatus.NOT_FOUND,
+            ErrorCode.MISSION_NOT_FOUND,
+            '미션을 찾을 수 없습니다.',
+          ),
+        );
       }
     } else if (qrTokenHash !== null) {
       mission = await db.orm.public.Mission.first({
@@ -56,17 +85,35 @@ export class MissionCompletionsService {
       });
 
       if (!mission) {
-        throw new BadRequestException('유효하지 않은 QR 코드입니다.');
+        throw new BadRequestException(
+          createApiError(
+            HttpStatus.BAD_REQUEST,
+            ErrorCode.MISSION_QR_INVALID,
+            '유효하지 않은 QR 코드입니다.',
+          ),
+        );
       }
     } else {
-      throw new BadRequestException('미션 ID 또는 QR 인증 정보가 필요합니다.');
+      throw new BadRequestException(
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.MISSION_VERIFICATION_INFO_REQUIRED,
+          '미션 ID 또는 QR 인증 정보가 필요합니다.',
+        ),
+      );
     }
 
     /*
      * Mission 자체 운영 상태 확인
      */
     if (mission.status !== 'ACTIVE') {
-      throw new ConflictException('현재 비활성화된 미션은 인증할 수 없습니다.');
+      throw new ConflictException(
+        createApiError(
+          HttpStatus.CONFLICT,
+          ErrorCode.MISSION_INACTIVE,
+          '현재 비활성화된 미션은 인증할 수 없습니다.',
+        ),
+      );
     }
 
     /*
@@ -77,7 +124,13 @@ export class MissionCompletionsService {
     });
 
     if (!challenge) {
-      throw new NotFoundException('미션이 연결된 챌린지를 찾을 수 없습니다.');
+      throw new NotFoundException(
+        createApiError(
+          HttpStatus.NOT_FOUND,
+          ErrorCode.MISSION_CHALLENGE_NOT_FOUND,
+          '미션이 연결된 챌린지를 찾을 수 없습니다.',
+        ),
+      );
     }
 
     /*
@@ -86,15 +139,33 @@ export class MissionCompletionsService {
     const operatingState = getChallengeOperatingState(challenge);
 
     if (operatingState === 'NOT_ACTIVE') {
-      throw new ConflictException('현재 인증할 수 없는 챌린지입니다.');
+      throw new ConflictException(
+        createApiError(
+          HttpStatus.CONFLICT,
+          ErrorCode.MISSION_CHALLENGE_NOT_ACTIVE,
+          '현재 인증할 수 없는 챌린지입니다.',
+        ),
+      );
     }
 
     if (operatingState === 'UPCOMING') {
-      throw new ConflictException('아직 시작되지 않은 챌린지입니다.');
+      throw new ConflictException(
+        createApiError(
+          HttpStatus.CONFLICT,
+          ErrorCode.MISSION_CHALLENGE_UPCOMING,
+          '아직 시작되지 않은 챌린지입니다.',
+        ),
+      );
     }
 
     if (operatingState === 'EXPIRED') {
-      throw new ConflictException('이미 종료된 챌린지입니다.');
+      throw new ConflictException(
+        createApiError(
+          HttpStatus.CONFLICT,
+          ErrorCode.MISSION_CHALLENGE_EXPIRED,
+          '이미 종료된 챌린지입니다.',
+        ),
+      );
     }
 
     /*
@@ -102,12 +173,17 @@ export class MissionCompletionsService {
      */
     const participation = await db.orm.public.ChallengeParticipation.first({
       userId,
+
       challengeId: challenge.id,
     });
 
     if (!participation) {
       throw new ForbiddenException(
-        '참여한 챌린지의 미션만 인증할 수 있습니다.',
+        createApiError(
+          HttpStatus.FORBIDDEN,
+          ErrorCode.MISSION_PARTICIPATION_REQUIRED,
+          '참여한 챌린지의 미션만 인증할 수 있습니다.',
+        ),
       );
     }
 
@@ -116,11 +192,18 @@ export class MissionCompletionsService {
      */
     const existingCompletion = await db.orm.public.MissionCompletion.first({
       userId,
+
       missionId: mission.id,
     });
 
     if (existingCompletion) {
-      throw new ConflictException('이미 완료한 미션입니다.');
+      throw new ConflictException(
+        createApiError(
+          HttpStatus.CONFLICT,
+          ErrorCode.MISSION_ALREADY_COMPLETED,
+          '이미 완료한 미션입니다.',
+        ),
+      );
     }
 
     /*
@@ -137,10 +220,17 @@ export class MissionCompletionsService {
      * 위도와 경도는 반드시 함께 전달되어야 한다.
      */
     const hasLatitude = dto.latitude !== undefined;
+
     const hasLongitude = dto.longitude !== undefined;
 
     if (hasLatitude !== hasLongitude) {
-      throw new BadRequestException('위도와 경도는 함께 전달해야 합니다.');
+      throw new BadRequestException(
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.MISSION_COORDINATES_REQUIRED_TOGETHER,
+          '위도와 경도는 함께 전달해야 합니다.',
+        ),
+      );
     }
 
     const locationAttempted = hasLatitude && hasLongitude;
@@ -150,7 +240,11 @@ export class MissionCompletionsService {
      */
     if (dto.accuracy !== undefined && !locationAttempted) {
       throw new BadRequestException(
-        'GPS 정확도 값은 위치 좌표와 함께 전달해야 합니다.',
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.MISSION_ACCURACY_REQUIRES_LOCATION,
+          'GPS 정확도 값은 위치 좌표와 함께 전달해야 합니다.',
+        ),
       );
     }
 
@@ -158,39 +252,74 @@ export class MissionCompletionsService {
      * 위치 인증 결과
      */
     let locationVerified = false;
+
     let distanceMeters: number | null = null;
-    let locationFailureMessage: string | null = null;
+
+    let locationFailure: LocationVerificationFailure | null = null;
 
     if (locationAttempted) {
       const latitude = dto.latitude as number;
+
       const longitude = dto.longitude as number;
 
       /*
        * GPS 정확도가 Mission 인증 반경보다 크면
        * 신뢰하기 어려운 위치로 판단한다.
+       *
+       * 기존 인증 기준은 변경하지 않는다.
+       *
+       * 오류 코드와 함께 GPS 정확도,
+       * 인증 허용 반경을 details에 저장한다.
        */
       if (
         dto.accuracy !== undefined &&
         dto.accuracy > mission.verificationRadius
       ) {
-        locationFailureMessage =
-          'GPS 정확도가 충분하지 않습니다. 위치 신호가 더 정확한 곳에서 다시 시도해주세요.';
+        locationFailure = {
+          code: ErrorCode.MISSION_GPS_ACCURACY_INSUFFICIENT,
+
+          message:
+            'GPS 정확도가 충분하지 않습니다. 위치 신호가 더 정확한 곳에서 다시 시도해주세요.',
+
+          details: {
+            accuracyMeters: dto.accuracy,
+
+            allowedRadiusMeters: mission.verificationRadius,
+          },
+        };
       } else {
         const distance = this.calculateDistanceMeters(
           latitude,
+
           longitude,
+
           mission.latitude,
+
           mission.longitude,
         );
 
         distanceMeters = Math.round(distance);
 
+        /*
+         * 실제 인증 성공 여부는
+         * 반올림하지 않은 거리로 판단한다.
+         *
+         * 화면에 표시할 거리만 반올림한다.
+         */
         if (distance <= mission.verificationRadius) {
           locationVerified = true;
         } else {
-          locationFailureMessage = `미션 장소에서 너무 멀리 떨어져 있습니다. 현재 약 ${Math.round(
-            distance,
-          )}m 거리입니다.`;
+          locationFailure = {
+            code: ErrorCode.MISSION_LOCATION_OUT_OF_RANGE,
+
+            message: `미션 장소에서 너무 멀리 떨어져 있습니다. 현재 약 ${distanceMeters}m 거리입니다.`,
+
+            details: {
+              distanceMeters,
+
+              allowedRadiusMeters: mission.verificationRadius,
+            },
+          };
         }
       }
     }
@@ -202,71 +331,179 @@ export class MissionCompletionsService {
     let verificationMethod: 'LOCATION' | 'QR' | 'BOTH';
 
     switch (mission.verificationMode) {
+      /*
+       * LOCATION_ONLY
+       *
+       * 위치 인증만 허용하는 Mission
+       */
       case 'LOCATION_ONLY': {
         if (dto.missionId === undefined) {
           throw new BadRequestException(
-            '위치 인증을 위해 미션 ID가 필요합니다.',
+            createApiError(
+              HttpStatus.BAD_REQUEST,
+              ErrorCode.MISSION_LOCATION_ID_REQUIRED,
+              '위치 인증을 위해 미션 ID가 필요합니다.',
+            ),
           );
         }
 
         if (!locationAttempted) {
-          throw new BadRequestException('현재 위치 정보가 필요합니다.');
+          throw new BadRequestException(
+            createApiError(
+              HttpStatus.BAD_REQUEST,
+              ErrorCode.MISSION_LOCATION_REQUIRED,
+              '현재 위치 정보가 필요합니다.',
+            ),
+          );
         }
 
         if (!locationVerified) {
           throw new BadRequestException(
-            locationFailureMessage ?? '위치 인증에 실패했습니다.',
+            createApiError(
+              HttpStatus.BAD_REQUEST,
+
+              locationFailure?.code ??
+                ErrorCode.MISSION_LOCATION_VERIFICATION_FAILED,
+
+              locationFailure?.message ?? '위치 인증에 실패했습니다.',
+
+              locationFailure?.details,
+            ),
           );
         }
 
         verificationMethod = 'LOCATION';
+
         break;
       }
 
+      /*
+       * LOCATION_AND_QR
+       *
+       * 위치 인증과 QR 인증이
+       * 모두 성공해야 하는 Mission
+       */
       case 'LOCATION_AND_QR': {
         if (dto.qrToken === undefined) {
-          throw new BadRequestException('QR 인증이 필요합니다.');
+          throw new BadRequestException(
+            createApiError(
+              HttpStatus.BAD_REQUEST,
+              ErrorCode.MISSION_QR_REQUIRED,
+              'QR 인증이 필요합니다.',
+            ),
+          );
         }
 
         if (!qrVerified) {
           throw new BadRequestException(
-            '유효하지 않거나 비활성화된 QR 코드입니다.',
+            createApiError(
+              HttpStatus.BAD_REQUEST,
+              ErrorCode.MISSION_QR_INVALID_OR_INACTIVE,
+              '유효하지 않거나 비활성화된 QR 코드입니다.',
+            ),
           );
         }
 
         if (!locationAttempted) {
-          throw new BadRequestException('현재 위치 정보가 필요합니다.');
+          throw new BadRequestException(
+            createApiError(
+              HttpStatus.BAD_REQUEST,
+              ErrorCode.MISSION_LOCATION_REQUIRED,
+              '현재 위치 정보가 필요합니다.',
+            ),
+          );
         }
 
         if (!locationVerified) {
           throw new BadRequestException(
-            locationFailureMessage ?? '위치 인증에 실패했습니다.',
+            createApiError(
+              HttpStatus.BAD_REQUEST,
+
+              locationFailure?.code ??
+                ErrorCode.MISSION_LOCATION_VERIFICATION_FAILED,
+
+              locationFailure?.message ?? '위치 인증에 실패했습니다.',
+
+              locationFailure?.details,
+            ),
           );
         }
 
         verificationMethod = 'BOTH';
+
         break;
       }
 
+      /*
+       * LOCATION_OR_QR
+       *
+       * 위치 인증 또는 QR 인증 중
+       * 하나만 성공해도 되는 Mission
+       */
       case 'LOCATION_OR_QR': {
         if (!locationVerified && !qrVerified) {
+          /*
+           * 위치와 QR 정보가 모두 없는 경우
+           */
           if (!locationAttempted && dto.qrToken === undefined) {
             throw new BadRequestException(
-              '위치 인증 또는 QR 인증 중 하나가 필요합니다.',
+              createApiError(
+                HttpStatus.BAD_REQUEST,
+                ErrorCode.MISSION_LOCATION_OR_QR_REQUIRED,
+                '위치 인증 또는 QR 인증 중 하나가 필요합니다.',
+              ),
             );
           }
 
-          if (locationAttempted && locationFailureMessage) {
+          /*
+           * 위치 인증에 실패한 경우
+           *
+           * 위치 인증 실패 원인과 함께
+           * QR 인증으로 대체할 수 있음을 안내한다.
+           */
+          if (locationAttempted && locationFailure) {
+            let errorCode: ErrorCodeValue =
+              ErrorCode.MISSION_LOCATION_OR_QR_FAILED;
+
+            if (
+              locationFailure.code ===
+              ErrorCode.MISSION_GPS_ACCURACY_INSUFFICIENT
+            ) {
+              errorCode = ErrorCode.MISSION_GPS_ACCURACY_INSUFFICIENT_OR_QR;
+            } else if (
+              locationFailure.code === ErrorCode.MISSION_LOCATION_OUT_OF_RANGE
+            ) {
+              errorCode = ErrorCode.MISSION_LOCATION_OUT_OF_RANGE_OR_QR;
+            }
+
             throw new BadRequestException(
-              `${locationFailureMessage} 또는 유효한 QR 코드를 인증해주세요.`,
+              createApiError(
+                HttpStatus.BAD_REQUEST,
+
+                errorCode,
+
+                `${locationFailure.message} 또는 유효한 QR 코드를 인증해주세요.`,
+
+                locationFailure.details,
+              ),
             );
           }
 
+          /*
+           * 위치와 QR 모두 인증되지 않은 경우
+           */
           throw new BadRequestException(
-            '위치 인증 또는 QR 인증 중 하나가 성공해야 합니다.',
+            createApiError(
+              HttpStatus.BAD_REQUEST,
+              ErrorCode.MISSION_LOCATION_OR_QR_FAILED,
+              '위치 인증 또는 QR 인증 중 하나가 성공해야 합니다.',
+            ),
           );
         }
 
+        /*
+         * 실제 성공한 인증 수단 기록
+         */
         if (locationVerified && qrVerified) {
           verificationMethod = 'BOTH';
         } else if (locationVerified) {
@@ -278,8 +515,17 @@ export class MissionCompletionsService {
         break;
       }
 
+      /*
+       * 지원하지 않는 인증 방식
+       */
       default: {
-        throw new BadRequestException('지원하지 않는 미션 인증 방식입니다.');
+        throw new BadRequestException(
+          createApiError(
+            HttpStatus.BAD_REQUEST,
+            ErrorCode.MISSION_VERIFICATION_MODE_UNSUPPORTED,
+            '지원하지 않는 미션 인증 방식입니다.',
+          ),
+        );
       }
     }
 
@@ -289,7 +535,9 @@ export class MissionCompletionsService {
      */
     const completion = await db.orm.public.MissionCompletion.create({
       userId,
+
       missionId: mission.id,
+
       verificationMethod,
     });
 
@@ -306,14 +554,17 @@ export class MissionCompletionsService {
      */
     const challengeCompletion = await this.markChallengeCompletedIfNeeded(
       userId,
+
       challenge.id,
+
       participation.id,
+
       participation.completedAt,
     );
 
     /*
      * 이번 Mission 인증으로 Challenge를
-     * "처음" 완주한 경우에만 완료 배지를 지급한다.
+     * 처음 완주한 경우에만 완료 배지를 지급한다.
      *
      * 기존 completedAt이 있던 사용자에게는
      * 소급 지급하지 않는다.
@@ -322,15 +573,22 @@ export class MissionCompletionsService {
       challengeCompletion.justCompleted && challengeCompletion.completedAt
         ? await this.awardChallengeBadgeIfNeeded(
             userId,
+
             challenge.id,
+
             challenge.currentBadgeVersionId,
+
             challengeCompletion.completedAt,
           )
         : {
             awarded: false,
+
             userBadge: null,
           };
 
+    /*
+     * 기존 성공 응답 구조 유지
+     */
     return {
       message: badgeAward.awarded
         ? '미션 인증이 완료되었으며 Challenge를 완주하고 완료 배지를 획득했습니다.'
@@ -356,12 +614,19 @@ export class MissionCompletionsService {
 
       verification: {
         missionId: mission.id,
+
         challengeId: challenge.id,
+
         verificationMode: mission.verificationMode,
+
         method: verificationMethod,
+
         locationVerified,
+
         qrVerified,
+
         distanceMeters,
+
         allowedRadiusMeters: mission.verificationRadius,
       },
     };
@@ -377,8 +642,11 @@ export class MissionCompletionsService {
     if (!completion.photoImageKey) {
       return {
         missionId,
+
         completionId: completion.id,
+
         hasPhotoImage: false,
+
         photoImageUrl: null,
       };
     }
@@ -389,8 +657,11 @@ export class MissionCompletionsService {
 
     return {
       missionId,
+
       completionId: completion.id,
+
       hasPhotoImage: true,
+
       photoImageUrl,
     };
   }
@@ -405,13 +676,25 @@ export class MissionCompletionsService {
   ) {
     const completion = await this.findUserCompletion(userId, missionId);
 
+    /*
+     * 완료사진 파일 검증
+     *
+     * 기존 파일 검증 함수와
+     * 한국어 오류 메시지를 유지한다.
+     */
     try {
       validateMissionCompletionPhotoFile(file);
     } catch (error) {
       throw new BadRequestException(
-        error instanceof Error
-          ? error.message
-          : '완료사진 파일을 확인할 수 없습니다.',
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+
+          ErrorCode.MISSION_COMPLETION_PHOTO_INVALID,
+
+          error instanceof Error
+            ? error.message
+            : '완료사진 파일을 확인할 수 없습니다.',
+        ),
       );
     }
 
@@ -419,6 +702,7 @@ export class MissionCompletionsService {
 
     const newPhotoImageKey = await uploadMissionCompletionPhoto(
       completion.id,
+
       file,
     );
 
@@ -435,7 +719,13 @@ export class MissionCompletionsService {
 
       if (!updatedCompletion) {
         throw new NotFoundException(
-          '사진을 등록할 Mission 완료 기록을 찾을 수 없습니다.',
+          createApiError(
+            HttpStatus.NOT_FOUND,
+
+            ErrorCode.MISSION_COMPLETION_NOT_FOUND,
+
+            '사진을 등록할 Mission 완료 기록을 찾을 수 없습니다.',
+          ),
         );
       }
     } catch (error) {
@@ -477,8 +767,11 @@ export class MissionCompletionsService {
         : 'Mission 완료사진이 등록되었습니다.',
 
       missionId,
+
       completionId: completion.id,
+
       hasPhotoImage: true,
+
       photoImageUrl,
     };
   }
@@ -492,9 +785,13 @@ export class MissionCompletionsService {
     if (!completion.photoImageKey) {
       return {
         message: '등록된 Mission 완료사진이 없습니다.',
+
         missionId,
+
         completionId: completion.id,
+
         hasPhotoImage: false,
+
         photoImageUrl: null,
       };
     }
@@ -512,7 +809,13 @@ export class MissionCompletionsService {
 
     if (!updatedCompletion) {
       throw new NotFoundException(
-        '사진을 삭제할 Mission 완료 기록을 찾을 수 없습니다.',
+        createApiError(
+          HttpStatus.NOT_FOUND,
+
+          ErrorCode.MISSION_COMPLETION_NOT_FOUND,
+
+          '사진을 삭제할 Mission 완료 기록을 찾을 수 없습니다.',
+        ),
       );
     }
 
@@ -527,9 +830,13 @@ export class MissionCompletionsService {
 
     return {
       message: 'Mission 완료사진이 삭제되었습니다.',
+
       missionId,
+
       completionId: completion.id,
+
       hasPhotoImage: false,
+
       photoImageUrl: null,
     };
   }
@@ -557,7 +864,9 @@ export class MissionCompletionsService {
     if (existingCompletedAt) {
       return {
         completed: true,
+
         justCompleted: false,
+
         completedAt: existingCompletedAt,
       };
     }
@@ -577,7 +886,9 @@ export class MissionCompletionsService {
     if (activeMissions.length === 0) {
       return {
         completed: false,
+
         justCompleted: false,
+
         completedAt: null,
       };
     }
@@ -597,7 +908,9 @@ export class MissionCompletionsService {
     if (!completedAllActiveMissions) {
       return {
         completed: false,
+
         justCompleted: false,
+
         completedAt: null,
       };
     }
@@ -612,12 +925,22 @@ export class MissionCompletionsService {
       });
 
     if (!updatedParticipation) {
-      throw new NotFoundException('Challenge 참여 기록을 찾을 수 없습니다.');
+      throw new NotFoundException(
+        createApiError(
+          HttpStatus.NOT_FOUND,
+
+          ErrorCode.MISSION_PARTICIPATION_NOT_FOUND,
+
+          'Challenge 참여 기록을 찾을 수 없습니다.',
+        ),
+      );
     }
 
     return {
       completed: true,
+
       justCompleted: true,
+
       completedAt,
     };
   }
@@ -655,12 +978,14 @@ export class MissionCompletionsService {
      */
     const existingUserBadge = await db.orm.public.UserBadge.first({
       userId,
+
       challengeId,
     });
 
     if (existingUserBadge) {
       return {
         awarded: false,
+
         userBadge: existingUserBadge,
       };
     }
@@ -677,6 +1002,7 @@ export class MissionCompletionsService {
     if (currentBadgeVersionId === null) {
       return {
         awarded: false,
+
         userBadge: null,
       };
     }
@@ -692,6 +1018,7 @@ export class MissionCompletionsService {
     if (!badgeVersion || badgeVersion.challengeId !== challengeId) {
       return {
         awarded: false,
+
         userBadge: null,
       };
     }
@@ -706,13 +1033,17 @@ export class MissionCompletionsService {
      */
     const userBadge = await db.orm.public.UserBadge.create({
       userId,
+
       challengeId,
+
       badgeVersionId: badgeVersion.id,
+
       completedAt,
     });
 
     return {
       awarded: true,
+
       userBadge,
     };
   }
@@ -723,12 +1054,19 @@ export class MissionCompletionsService {
   private async findUserCompletion(userId: number, missionId: number) {
     const completion = await db.orm.public.MissionCompletion.first({
       userId,
+
       missionId,
     });
 
     if (!completion) {
       throw new NotFoundException(
-        '완료한 미션에서만 완료사진을 사용할 수 있습니다.',
+        createApiError(
+          HttpStatus.NOT_FOUND,
+
+          ErrorCode.MISSION_COMPLETION_NOT_FOUND,
+
+          '완료한 미션에서만 완료사진을 사용할 수 있습니다.',
+        ),
       );
     }
 
@@ -737,6 +1075,8 @@ export class MissionCompletionsService {
 
   /*
    * 두 GPS 좌표 사이 거리 계산
+   *
+   * 기존 Haversine 거리 계산 방식 유지
    */
   private calculateDistanceMeters(
     latitude1: number,
@@ -749,9 +1089,11 @@ export class MissionCompletionsService {
     const toRadians = (degree: number) => degree * (Math.PI / 180);
 
     const lat1 = toRadians(latitude1);
+
     const lat2 = toRadians(latitude2);
 
     const deltaLatitude = toRadians(latitude2 - latitude1);
+
     const deltaLongitude = toRadians(longitude2 - longitude1);
 
     const a =

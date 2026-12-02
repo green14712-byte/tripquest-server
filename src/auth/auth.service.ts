@@ -2,6 +2,7 @@ import {
   BadRequestException,
   ConflictException,
   ForbiddenException,
+  HttpStatus,
   Injectable,
   NotFoundException,
   UnauthorizedException,
@@ -16,6 +17,9 @@ import * as bcrypt from 'bcryptjs';
 
 import { db } from '../prisma/db';
 import { MailService } from '../mail/mail.service';
+
+import { ErrorCode } from '../common/errors/error-codes';
+import { createApiError } from '../common/errors/api-error';
 
 type AdminUserQuery = {
   search?: string;
@@ -116,7 +120,13 @@ export class AuthService {
     });
 
     if (existingUser) {
-      throw new ConflictException('이미 가입된 이메일입니다.');
+      throw new ConflictException(
+        createApiError(
+          HttpStatus.CONFLICT,
+          ErrorCode.AUTH_EMAIL_ALREADY_EXISTS,
+          '이미 가입된 이메일입니다.',
+        ),
+      );
     }
 
     const code = randomInt(100000, 1000000).toString();
@@ -179,18 +189,32 @@ export class AuthService {
     });
 
     if (!verification) {
-      throw new BadRequestException('인증번호를 먼저 요청해주세요.');
+      throw new BadRequestException(
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.AUTH_VERIFICATION_CODE_REQUIRED,
+          '인증번호를 먼저 요청해주세요.',
+        ),
+      );
     }
 
     if (new Date(verification.expiresAt).getTime() < Date.now()) {
       throw new BadRequestException(
-        '인증번호가 만료되었습니다. 새 인증번호를 요청해주세요.',
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.AUTH_VERIFICATION_CODE_EXPIRED,
+          '인증번호가 만료되었습니다. 새 인증번호를 요청해주세요.',
+        ),
       );
     }
 
     if (verification.attemptCount >= 5) {
       throw new BadRequestException(
-        '인증번호 입력 횟수를 초과했습니다. 새 인증번호를 요청해주세요.',
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.AUTH_VERIFICATION_CODE_ATTEMPTS_EXCEEDED,
+          '인증번호 입력 횟수를 초과했습니다. 새 인증번호를 요청해주세요.',
+        ),
       );
     }
 
@@ -203,7 +227,13 @@ export class AuthService {
         attemptCount: verification.attemptCount + 1,
       });
 
-      throw new BadRequestException('인증번호가 올바르지 않습니다.');
+      throw new BadRequestException(
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.AUTH_VERIFICATION_CODE_INVALID,
+          '인증번호가 올바르지 않습니다.',
+        ),
+      );
     }
 
     const verificationToken = randomBytes(32).toString('hex');
@@ -247,7 +277,13 @@ export class AuthService {
     const normalizedNickname = nickname.trim();
 
     if (normalizedNickname.length < 2) {
-      throw new BadRequestException('닉네임은 최소 2자 이상이어야 합니다.');
+      throw new BadRequestException(
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.AUTH_NICKNAME_TOO_SHORT,
+          '닉네임은 최소 2자 이상이어야 합니다.',
+        ),
+      );
     }
 
     const existingUser = await db.orm.public.User.first({
@@ -255,7 +291,13 @@ export class AuthService {
     });
 
     if (existingUser) {
-      throw new ConflictException('이미 가입된 이메일입니다.');
+      throw new ConflictException(
+        createApiError(
+          HttpStatus.CONFLICT,
+          ErrorCode.AUTH_EMAIL_ALREADY_EXISTS,
+          '이미 가입된 이메일입니다.',
+        ),
+      );
     }
 
     const verification = await db.orm.public.EmailVerification.first({
@@ -263,7 +305,13 @@ export class AuthService {
     });
 
     if (!verification) {
-      throw new BadRequestException('이메일 인증을 먼저 진행해주세요.');
+      throw new BadRequestException(
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.AUTH_EMAIL_VERIFICATION_REQUIRED,
+          '이메일 인증을 먼저 진행해주세요.',
+        ),
+      );
     }
 
     if (
@@ -271,14 +319,24 @@ export class AuthService {
       !verification.verificationTokenHash ||
       !verification.verificationTokenExpiresAt
     ) {
-      throw new BadRequestException('이메일 인증이 완료되지 않았습니다.');
+      throw new BadRequestException(
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.AUTH_EMAIL_VERIFICATION_INCOMPLETE,
+          '이메일 인증이 완료되지 않았습니다.',
+        ),
+      );
     }
 
     if (
       new Date(verification.verificationTokenExpiresAt).getTime() < Date.now()
     ) {
       throw new BadRequestException(
-        '이메일 인증 정보가 만료되었습니다. 다시 인증해주세요.',
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.AUTH_EMAIL_VERIFICATION_EXPIRED,
+          '이메일 인증 정보가 만료되었습니다. 다시 인증해주세요.',
+        ),
       );
     }
 
@@ -287,7 +345,13 @@ export class AuthService {
       .digest('hex');
 
     if (submittedTokenHash !== verification.verificationTokenHash) {
-      throw new BadRequestException('유효하지 않은 이메일 인증 정보입니다.');
+      throw new BadRequestException(
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.AUTH_EMAIL_VERIFICATION_INVALID,
+          '유효하지 않은 이메일 인증 정보입니다.',
+        ),
+      );
     }
 
     const passwordHash = await bcrypt.hash(password, 12);
@@ -351,7 +415,11 @@ export class AuthService {
 
     if (!user || !user.passwordHash) {
       throw new UnauthorizedException(
-        '이메일 또는 비밀번호가 올바르지 않습니다.',
+        createApiError(
+          HttpStatus.UNAUTHORIZED,
+          ErrorCode.AUTH_INVALID_CREDENTIALS,
+          '이메일 또는 비밀번호가 올바르지 않습니다.',
+        ),
       );
     }
 
@@ -359,20 +427,42 @@ export class AuthService {
 
     if (!passwordMatches) {
       throw new UnauthorizedException(
-        '이메일 또는 비밀번호가 올바르지 않습니다.',
+        createApiError(
+          HttpStatus.UNAUTHORIZED,
+          ErrorCode.AUTH_INVALID_CREDENTIALS,
+          '이메일 또는 비밀번호가 올바르지 않습니다.',
+        ),
       );
     }
 
     if (user.status === 'SUSPENDED') {
-      throw new ForbiddenException('정지된 계정입니다.');
+      throw new ForbiddenException(
+        createApiError(
+          HttpStatus.FORBIDDEN,
+          ErrorCode.AUTH_ACCOUNT_SUSPENDED,
+          '정지된 계정입니다.',
+        ),
+      );
     }
 
     if (user.status === 'DELETED') {
-      throw new ForbiddenException('사용할 수 없는 계정입니다.');
+      throw new ForbiddenException(
+        createApiError(
+          HttpStatus.FORBIDDEN,
+          ErrorCode.AUTH_ACCOUNT_UNAVAILABLE,
+          '사용할 수 없는 계정입니다.',
+        ),
+      );
     }
 
     if (!user.emailVerified) {
-      throw new ForbiddenException('이메일 인증이 완료되지 않은 계정입니다.');
+      throw new ForbiddenException(
+        createApiError(
+          HttpStatus.FORBIDDEN,
+          ErrorCode.AUTH_EMAIL_NOT_VERIFIED,
+          '이메일 인증이 완료되지 않은 계정입니다.',
+        ),
+      );
     }
 
     const accessToken = await this.jwtService.signAsync({
@@ -426,7 +516,11 @@ export class AuthService {
 
     if (!accessToken) {
       throw new UnauthorizedException(
-        'Google 로그인 정보를 확인할 수 없습니다.',
+        createApiError(
+          HttpStatus.UNAUTHORIZED,
+          ErrorCode.AUTH_GOOGLE_TOKEN_REQUIRED,
+          'Google 로그인 정보를 확인할 수 없습니다.',
+        ),
       );
     }
 
@@ -448,7 +542,11 @@ export class AuthService {
 
     if (!response.ok) {
       throw new UnauthorizedException(
-        '유효하지 않은 Google 로그인 정보입니다.',
+        createApiError(
+          HttpStatus.UNAUTHORIZED,
+          ErrorCode.AUTH_GOOGLE_TOKEN_INVALID,
+          '유효하지 않은 Google 로그인 정보입니다.',
+        ),
       );
     }
 
@@ -459,14 +557,24 @@ export class AuthService {
     );
 
     if (!googleIdentity) {
-      throw new UnauthorizedException('Google로 인증된 사용자가 아닙니다.');
+      throw new UnauthorizedException(
+        createApiError(
+          HttpStatus.UNAUTHORIZED,
+          ErrorCode.AUTH_GOOGLE_IDENTITY_REQUIRED,
+          'Google로 인증된 사용자가 아닙니다.',
+        ),
+      );
     }
 
     const googleSub = googleIdentity.identity_data?.sub?.trim();
 
     if (!googleSub) {
       throw new UnauthorizedException(
-        'Google 계정 식별 정보를 확인할 수 없습니다.',
+        createApiError(
+          HttpStatus.UNAUTHORIZED,
+          ErrorCode.AUTH_GOOGLE_SUB_MISSING,
+          'Google 계정 식별 정보를 확인할 수 없습니다.',
+        ),
       );
     }
 
@@ -474,12 +582,22 @@ export class AuthService {
 
     if (!normalizedEmail) {
       throw new BadRequestException(
-        'Google 계정에서 이메일 정보를 확인할 수 없습니다.',
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.AUTH_GOOGLE_EMAIL_MISSING,
+          'Google 계정에서 이메일 정보를 확인할 수 없습니다.',
+        ),
       );
     }
 
     if (!supabaseUser.email_confirmed_at) {
-      throw new ForbiddenException('Google 이메일 인증을 확인할 수 없습니다.');
+      throw new ForbiddenException(
+        createApiError(
+          HttpStatus.FORBIDDEN,
+          ErrorCode.AUTH_GOOGLE_EMAIL_NOT_VERIFIED,
+          'Google 이메일 인증을 확인할 수 없습니다.',
+        ),
+      );
     }
 
     const googleUser = await db.orm.public.User.first({
@@ -488,11 +606,23 @@ export class AuthService {
 
     if (googleUser) {
       if (googleUser.status === 'SUSPENDED') {
-        throw new ForbiddenException('정지된 계정입니다.');
+        throw new ForbiddenException(
+          createApiError(
+            HttpStatus.FORBIDDEN,
+            ErrorCode.AUTH_ACCOUNT_SUSPENDED,
+            '정지된 계정입니다.',
+          ),
+        );
       }
 
       if (googleUser.status === 'DELETED') {
-        throw new ForbiddenException('사용할 수 없는 계정입니다.');
+        throw new ForbiddenException(
+          createApiError(
+            HttpStatus.FORBIDDEN,
+            ErrorCode.AUTH_ACCOUNT_UNAVAILABLE,
+            '사용할 수 없는 계정입니다.',
+          ),
+        );
       }
 
       const koreaTripQuestAccessToken = await this.jwtService.signAsync({
@@ -530,7 +660,11 @@ export class AuthService {
 
     if (existingEmailUser) {
       throw new ConflictException(
-        '이미 이메일로 가입된 계정입니다. 기존 이메일 계정으로 로그인한 뒤 Google 계정을 연결해주세요.',
+        createApiError(
+          HttpStatus.CONFLICT,
+          ErrorCode.AUTH_GOOGLE_EXISTING_EMAIL_ACCOUNT,
+          '이미 이메일로 가입된 계정입니다. 기존 이메일 계정으로 로그인한 뒤 Google 계정을 연결해주세요.',
+        ),
       );
     }
 
@@ -604,7 +738,11 @@ export class AuthService {
 
     if (!accessToken) {
       throw new UnauthorizedException(
-        'Google 로그인 정보를 확인할 수 없습니다.',
+        createApiError(
+          HttpStatus.UNAUTHORIZED,
+          ErrorCode.AUTH_GOOGLE_TOKEN_REQUIRED,
+          'Google 로그인 정보를 확인할 수 없습니다.',
+        ),
       );
     }
 
@@ -613,15 +751,33 @@ export class AuthService {
     });
 
     if (!currentUser) {
-      throw new UnauthorizedException('사용자를 찾을 수 없습니다.');
+      throw new UnauthorizedException(
+        createApiError(
+          HttpStatus.UNAUTHORIZED,
+          ErrorCode.AUTH_USER_NOT_FOUND,
+          '사용자를 찾을 수 없습니다.',
+        ),
+      );
     }
 
     if (currentUser.status !== 'ACTIVE') {
-      throw new ForbiddenException('사용할 수 없는 계정입니다.');
+      throw new ForbiddenException(
+        createApiError(
+          HttpStatus.FORBIDDEN,
+          ErrorCode.AUTH_ACCOUNT_UNAVAILABLE,
+          '사용할 수 없는 계정입니다.',
+        ),
+      );
     }
 
     if (currentUser.googleSub) {
-      throw new ConflictException('이미 Google 계정이 연결되어 있습니다.');
+      throw new ConflictException(
+        createApiError(
+          HttpStatus.CONFLICT,
+          ErrorCode.AUTH_GOOGLE_ALREADY_LINKED,
+          '이미 Google 계정이 연결되어 있습니다.',
+        ),
+      );
     }
 
     const supabaseUrl = this.configService.getOrThrow<string>('SUPABASE_URL');
@@ -642,7 +798,11 @@ export class AuthService {
 
     if (!response.ok) {
       throw new UnauthorizedException(
-        '유효하지 않은 Google 로그인 정보입니다.',
+        createApiError(
+          HttpStatus.UNAUTHORIZED,
+          ErrorCode.AUTH_GOOGLE_TOKEN_INVALID,
+          '유효하지 않은 Google 로그인 정보입니다.',
+        ),
       );
     }
 
@@ -653,14 +813,24 @@ export class AuthService {
     );
 
     if (!googleIdentity) {
-      throw new UnauthorizedException('Google로 인증된 사용자가 아닙니다.');
+      throw new UnauthorizedException(
+        createApiError(
+          HttpStatus.UNAUTHORIZED,
+          ErrorCode.AUTH_GOOGLE_IDENTITY_REQUIRED,
+          'Google로 인증된 사용자가 아닙니다.',
+        ),
+      );
     }
 
     const googleSub = googleIdentity.identity_data?.sub?.trim();
 
     if (!googleSub) {
       throw new UnauthorizedException(
-        'Google 계정 식별 정보를 확인할 수 없습니다.',
+        createApiError(
+          HttpStatus.UNAUTHORIZED,
+          ErrorCode.AUTH_GOOGLE_SUB_MISSING,
+          'Google 계정 식별 정보를 확인할 수 없습니다.',
+        ),
       );
     }
 
@@ -668,19 +838,33 @@ export class AuthService {
 
     if (!googleEmail) {
       throw new BadRequestException(
-        'Google 계정에서 이메일 정보를 확인할 수 없습니다.',
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.AUTH_GOOGLE_EMAIL_MISSING,
+          'Google 계정에서 이메일 정보를 확인할 수 없습니다.',
+        ),
       );
     }
 
     if (!supabaseUser.email_confirmed_at) {
-      throw new ForbiddenException('Google 이메일 인증을 확인할 수 없습니다.');
+      throw new ForbiddenException(
+        createApiError(
+          HttpStatus.FORBIDDEN,
+          ErrorCode.AUTH_GOOGLE_EMAIL_NOT_VERIFIED,
+          'Google 이메일 인증을 확인할 수 없습니다.',
+        ),
+      );
     }
 
     const currentEmail = currentUser.email.trim().toLowerCase();
 
     if (googleEmail !== currentEmail) {
       throw new ConflictException(
-        '현재 로그인된 계정과 동일한 이메일의 Google 계정만 연결할 수 있습니다.',
+        createApiError(
+          HttpStatus.CONFLICT,
+          ErrorCode.AUTH_GOOGLE_EMAIL_MISMATCH,
+          '현재 로그인된 계정과 동일한 이메일의 Google 계정만 연결할 수 있습니다.',
+        ),
       );
     }
 
@@ -689,7 +873,13 @@ export class AuthService {
     });
 
     if (existingGoogleUser && existingGoogleUser.id !== currentUser.id) {
-      throw new ConflictException('이미 다른 계정에 연결된 Google 계정입니다.');
+      throw new ConflictException(
+        createApiError(
+          HttpStatus.CONFLICT,
+          ErrorCode.AUTH_GOOGLE_LINKED_TO_ANOTHER_ACCOUNT,
+          '이미 다른 계정에 연결된 Google 계정입니다.',
+        ),
+      );
     }
 
     const updatedUser = await db.orm.public.User.where({
@@ -699,7 +889,13 @@ export class AuthService {
     });
 
     if (!updatedUser) {
-      throw new BadRequestException('Google 계정 연결에 실패했습니다.');
+      throw new BadRequestException(
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.AUTH_GOOGLE_LINK_FAILED,
+          'Google 계정 연결에 실패했습니다.',
+        ),
+      );
     }
 
     return {
@@ -733,15 +929,33 @@ export class AuthService {
     });
 
     if (!user) {
-      throw new UnauthorizedException('사용자를 찾을 수 없습니다.');
+      throw new UnauthorizedException(
+        createApiError(
+          HttpStatus.UNAUTHORIZED,
+          ErrorCode.AUTH_USER_NOT_FOUND,
+          '사용자를 찾을 수 없습니다.',
+        ),
+      );
     }
 
     if (user.status === 'SUSPENDED') {
-      throw new ForbiddenException('정지된 계정입니다.');
+      throw new ForbiddenException(
+        createApiError(
+          HttpStatus.FORBIDDEN,
+          ErrorCode.AUTH_ACCOUNT_SUSPENDED,
+          '정지된 계정입니다.',
+        ),
+      );
     }
 
     if (user.status === 'DELETED') {
-      throw new ForbiddenException('사용할 수 없는 계정입니다.');
+      throw new ForbiddenException(
+        createApiError(
+          HttpStatus.FORBIDDEN,
+          ErrorCode.AUTH_ACCOUNT_UNAVAILABLE,
+          '사용할 수 없는 계정입니다.',
+        ),
+      );
     }
 
     return {
@@ -776,16 +990,32 @@ export class AuthService {
     });
 
     if (!user) {
-      throw new UnauthorizedException('사용자를 찾을 수 없습니다.');
+      throw new UnauthorizedException(
+        createApiError(
+          HttpStatus.UNAUTHORIZED,
+          ErrorCode.AUTH_USER_NOT_FOUND,
+          '사용자를 찾을 수 없습니다.',
+        ),
+      );
     }
 
     if (user.status !== 'ACTIVE') {
-      throw new ForbiddenException('사용할 수 없는 계정입니다.');
+      throw new ForbiddenException(
+        createApiError(
+          HttpStatus.FORBIDDEN,
+          ErrorCode.AUTH_ACCOUNT_UNAVAILABLE,
+          '사용할 수 없는 계정입니다.',
+        ),
+      );
     }
 
     if (!user.passwordHash) {
       throw new BadRequestException(
-        '비밀번호로 가입한 계정에서만 비밀번호를 변경할 수 있습니다.',
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.AUTH_PASSWORD_CHANGE_UNAVAILABLE,
+          '비밀번호로 가입한 계정에서만 비밀번호를 변경할 수 있습니다.',
+        ),
       );
     }
 
@@ -795,14 +1025,24 @@ export class AuthService {
     );
 
     if (!currentPasswordMatches) {
-      throw new UnauthorizedException('현재 비밀번호가 올바르지 않습니다.');
+      throw new UnauthorizedException(
+        createApiError(
+          HttpStatus.UNAUTHORIZED,
+          ErrorCode.AUTH_CURRENT_PASSWORD_INVALID,
+          '현재 비밀번호가 올바르지 않습니다.',
+        ),
+      );
     }
 
     const samePassword = await bcrypt.compare(newPassword, user.passwordHash);
 
     if (samePassword) {
       throw new BadRequestException(
-        '새 비밀번호는 현재 비밀번호와 다르게 설정해주세요.',
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.AUTH_NEW_PASSWORD_SAME,
+          '새 비밀번호는 현재 비밀번호와 다르게 설정해주세요.',
+        ),
       );
     }
 
@@ -815,7 +1055,13 @@ export class AuthService {
     });
 
     if (!updatedUser) {
-      throw new BadRequestException('비밀번호 변경에 실패했습니다.');
+      throw new BadRequestException(
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.AUTH_PASSWORD_CHANGE_FAILED,
+          '비밀번호 변경에 실패했습니다.',
+        ),
+      );
     }
 
     return {
@@ -825,6 +1071,9 @@ export class AuthService {
 
   /*
    * 비밀번호 재설정 인증번호 발송
+   *
+   * 가입 여부가 노출되지 않도록
+   * 기존과 동일한 응답 정책을 유지한다.
    */
   async sendPasswordResetCode(email: string) {
     const normalizedEmail = email.trim().toLowerCase();
@@ -900,19 +1149,31 @@ export class AuthService {
 
     if (!passwordReset) {
       throw new BadRequestException(
-        '비밀번호 재설정 인증을 먼저 요청해주세요.',
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.AUTH_PASSWORD_RESET_CODE_REQUIRED,
+          '비밀번호 재설정 인증을 먼저 요청해주세요.',
+        ),
       );
     }
 
     if (new Date(passwordReset.expiresAt).getTime() < Date.now()) {
       throw new BadRequestException(
-        '인증번호가 만료되었습니다. 새 인증번호를 요청해주세요.',
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.AUTH_VERIFICATION_CODE_EXPIRED,
+          '인증번호가 만료되었습니다. 새 인증번호를 요청해주세요.',
+        ),
       );
     }
 
     if (passwordReset.attemptCount >= 5) {
       throw new BadRequestException(
-        '인증번호 입력 횟수를 초과했습니다. 새 인증번호를 요청해주세요.',
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.AUTH_VERIFICATION_CODE_ATTEMPTS_EXCEEDED,
+          '인증번호 입력 횟수를 초과했습니다. 새 인증번호를 요청해주세요.',
+        ),
       );
     }
 
@@ -925,7 +1186,13 @@ export class AuthService {
         attemptCount: passwordReset.attemptCount + 1,
       });
 
-      throw new BadRequestException('인증번호가 올바르지 않습니다.');
+      throw new BadRequestException(
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.AUTH_VERIFICATION_CODE_INVALID,
+          '인증번호가 올바르지 않습니다.',
+        ),
+      );
     }
 
     const resetToken = randomBytes(32).toString('hex');
@@ -966,7 +1233,13 @@ export class AuthService {
     });
 
     if (!user || user.status !== 'ACTIVE' || !user.passwordHash) {
-      throw new BadRequestException('비밀번호를 재설정할 수 없는 계정입니다.');
+      throw new BadRequestException(
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.AUTH_PASSWORD_RESET_UNAVAILABLE,
+          '비밀번호를 재설정할 수 없는 계정입니다.',
+        ),
+      );
     }
 
     const passwordReset = await db.orm.public.PasswordReset.first({
@@ -975,7 +1248,11 @@ export class AuthService {
 
     if (!passwordReset) {
       throw new BadRequestException(
-        '비밀번호 재설정 인증을 먼저 진행해주세요.',
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.AUTH_PASSWORD_RESET_REQUIRED,
+          '비밀번호 재설정 인증을 먼저 진행해주세요.',
+        ),
       );
     }
 
@@ -985,13 +1262,21 @@ export class AuthService {
       !passwordReset.resetTokenExpiresAt
     ) {
       throw new BadRequestException(
-        '비밀번호 재설정 인증이 완료되지 않았습니다.',
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.AUTH_PASSWORD_RESET_INCOMPLETE,
+          '비밀번호 재설정 인증이 완료되지 않았습니다.',
+        ),
       );
     }
 
     if (new Date(passwordReset.resetTokenExpiresAt).getTime() < Date.now()) {
       throw new BadRequestException(
-        '비밀번호 재설정 정보가 만료되었습니다. 다시 인증해주세요.',
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.AUTH_PASSWORD_RESET_EXPIRED,
+          '비밀번호 재설정 정보가 만료되었습니다. 다시 인증해주세요.',
+        ),
       );
     }
 
@@ -1001,7 +1286,11 @@ export class AuthService {
 
     if (submittedResetTokenHash !== passwordReset.resetTokenHash) {
       throw new BadRequestException(
-        '유효하지 않은 비밀번호 재설정 정보입니다.',
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.AUTH_PASSWORD_RESET_INVALID,
+          '유효하지 않은 비밀번호 재설정 정보입니다.',
+        ),
       );
     }
 
@@ -1009,7 +1298,11 @@ export class AuthService {
 
     if (samePassword) {
       throw new BadRequestException(
-        '새 비밀번호는 기존 비밀번호와 다르게 설정해주세요.',
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.AUTH_NEW_PASSWORD_SAME,
+          '새 비밀번호는 기존 비밀번호와 다르게 설정해주세요.',
+        ),
       );
     }
 
@@ -1023,7 +1316,13 @@ export class AuthService {
       });
 
       if (!updatedUser) {
-        throw new BadRequestException('비밀번호 재설정에 실패했습니다.');
+        throw new BadRequestException(
+          createApiError(
+            HttpStatus.BAD_REQUEST,
+            ErrorCode.AUTH_PASSWORD_RESET_FAILED,
+            '비밀번호 재설정에 실패했습니다.',
+          ),
+        );
       }
 
       await tx.orm.public.PasswordReset.where({
@@ -1045,25 +1344,55 @@ export class AuthService {
     });
 
     if (!user) {
-      throw new UnauthorizedException('사용자를 찾을 수 없습니다.');
+      throw new UnauthorizedException(
+        createApiError(
+          HttpStatus.UNAUTHORIZED,
+          ErrorCode.AUTH_USER_NOT_FOUND,
+          '사용자를 찾을 수 없습니다.',
+        ),
+      );
     }
 
     if (user.role === 'ADMIN') {
-      throw new ForbiddenException('관리자 계정은 직접 탈퇴할 수 없습니다.');
+      throw new ForbiddenException(
+        createApiError(
+          HttpStatus.FORBIDDEN,
+          ErrorCode.AUTH_WITHDRAW_ADMIN_FORBIDDEN,
+          '관리자 계정은 직접 탈퇴할 수 없습니다.',
+        ),
+      );
     }
 
     if (user.status === 'DELETED') {
-      throw new ForbiddenException('이미 탈퇴 처리된 계정입니다.');
+      throw new ForbiddenException(
+        createApiError(
+          HttpStatus.FORBIDDEN,
+          ErrorCode.AUTH_ACCOUNT_ALREADY_DELETED,
+          '이미 탈퇴 처리된 계정입니다.',
+        ),
+      );
     }
 
     if (!user.passwordHash) {
-      throw new BadRequestException('비밀번호 확인이 필요한 계정입니다.');
+      throw new BadRequestException(
+        createApiError(
+          HttpStatus.BAD_REQUEST,
+          ErrorCode.AUTH_PASSWORD_REQUIRED,
+          '비밀번호 확인이 필요한 계정입니다.',
+        ),
+      );
     }
 
     const passwordMatches = await bcrypt.compare(password, user.passwordHash);
 
     if (!passwordMatches) {
-      throw new UnauthorizedException('비밀번호가 올바르지 않습니다.');
+      throw new UnauthorizedException(
+        createApiError(
+          HttpStatus.UNAUTHORIZED,
+          ErrorCode.AUTH_PASSWORD_INVALID,
+          '비밀번호가 올바르지 않습니다.',
+        ),
+      );
     }
 
     const deletedAt = new Date().toISOString();
@@ -1117,7 +1446,13 @@ export class AuthService {
       });
 
       if (!updatedUser) {
-        throw new BadRequestException('회원탈퇴 처리에 실패했습니다.');
+        throw new BadRequestException(
+          createApiError(
+            HttpStatus.BAD_REQUEST,
+            ErrorCode.AUTH_WITHDRAW_FAILED,
+            '회원탈퇴 처리에 실패했습니다.',
+          ),
+        );
       }
     });
 
@@ -1129,6 +1464,8 @@ export class AuthService {
   /*
    * ADMIN:
    * 사용자 전체 조회 및 검색
+   *
+   * 관리자 전용 기능은 기존 한국어 응답을 유지한다.
    */
   async findUsersForAdmin(query: AdminUserQuery) {
     const users = await db.orm.public.User.all();

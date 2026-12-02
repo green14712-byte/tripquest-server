@@ -23,6 +23,8 @@ import type { AuthenticatedRequest } from '../auth/jwt-auth.guard';
 import { Roles } from '../auth/roles.decorator';
 import { RolesGuard } from '../auth/roles.guard';
 
+import { ContentTranslationsService } from '../content-translations/content-translations.service';
+
 import {
   MAX_MISSION_PHOTO_FILE_SIZE,
   type MissionPhotoUploadFile,
@@ -30,11 +32,17 @@ import {
 
 import { CreateMissionDto } from './dto/create-mission.dto';
 import { UpdateMissionDto } from './dto/update-mission.dto';
+import { SaveMissionTranslationDto } from './dto/save-mission-translation.dto';
+
 import { MissionsService } from './missions.service';
 
 @Controller()
 export class MissionsController {
-  constructor(private readonly missionsService: MissionsService) {}
+  constructor(
+    private readonly missionsService: MissionsService,
+
+    private readonly contentTranslationsService: ContentTranslationsService,
+  ) {}
 
   /*
    * INSTITUTION:
@@ -208,6 +216,207 @@ export class MissionsController {
   }
 
   /*
+   * ==========================================================
+   * Mission 다국어 콘텐츠 관리
+   * ==========================================================
+   */
+
+  /*
+   * INSTITUTION:
+   * 본인 기관 Mission의 전체 번역 조회
+   *
+   * GET /missions/:missionId/translations
+   *
+   * 반환 정보:
+   * - missionId
+   * - challengeId
+   * - 한국어 원본 콘텐츠
+   * - 영어 번역
+   * - 일본어 번역
+   * - 중국어 번역
+   * - 자동 번역 API 설정 여부
+   *
+   * 종료 또는 보관된 Challenge의 Mission도
+   * 기존 번역 내용을 조회할 수 있다.
+   */
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('INSTITUTION')
+  @Get('missions/:missionId/translations')
+  getTranslations(
+    @Param('missionId', ParseIntPipe)
+    missionId: number,
+
+    @Req()
+    request: AuthenticatedRequest,
+  ) {
+    const institutionId = request.user.institutionId;
+
+    if (institutionId === null) {
+      throw new ForbiddenException(
+        '기관에 연결된 계정만 Mission 번역을 조회할 수 있습니다.',
+      );
+    }
+
+    return this.contentTranslationsService.getInstitutionMissionTranslations(
+      missionId,
+      institutionId,
+    );
+  }
+
+  /*
+   * INSTITUTION:
+   * Mission 직접 번역 저장
+   *
+   * PATCH /missions/:missionId/translations/:locale
+   *
+   * 지원 언어:
+   * en
+   * ja
+   * zh-CN
+   *
+   * 번역 가능 항목:
+   * title
+   * description
+   * address
+   * qrLocationNote
+   *
+   * 전달되지 않은 필드는 기존 번역 유지
+   * null 또는 빈 문자열은 기존 번역 제거
+   * 문자열은 MANUAL 번역으로 저장
+   *
+   * Mission의 한국어 원본, 좌표, QR 토큰,
+   * 인증 방식 및 완료 기록은 변경하지 않는다.
+   */
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('INSTITUTION')
+  @Patch('missions/:missionId/translations/:locale')
+  saveTranslation(
+    @Param('missionId', ParseIntPipe)
+    missionId: number,
+
+    @Param('locale')
+    locale: string,
+
+    @Req()
+    request: AuthenticatedRequest,
+
+    @Body()
+    dto: SaveMissionTranslationDto,
+  ) {
+    const institutionId = request.user.institutionId;
+
+    if (institutionId === null) {
+      throw new ForbiddenException(
+        '기관에 연결된 계정만 Mission 번역을 저장할 수 있습니다.',
+      );
+    }
+
+    return this.contentTranslationsService.saveManualMissionTranslation(
+      missionId,
+      institutionId,
+      locale,
+      dto,
+    );
+  }
+
+  /*
+   * INSTITUTION:
+   * Mission 전체 언어 자동 번역 및 저장
+   *
+   * POST /missions/:missionId/translations/auto
+   *
+   * 해당 Mission의 영어, 일본어, 중국어 번역을
+   * 순서대로 처리한다.
+   *
+   * 기관 직접 번역이 존재하는 항목은 유지한다.
+   *
+   * 번역되지 않은 항목 또는 원본 변경으로
+   * 갱신이 필요한 AUTO 번역만 처리한다.
+   *
+   * 자동 번역 결과는 MissionTranslation에 저장한다.
+   */
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('INSTITUTION')
+  @Post('missions/:missionId/translations/auto')
+  @HttpCode(200)
+  generateAllTranslations(
+    @Param('missionId', ParseIntPipe)
+    missionId: number,
+
+    @Req()
+    request: AuthenticatedRequest,
+  ) {
+    const institutionId = request.user.institutionId;
+
+    if (institutionId === null) {
+      throw new ForbiddenException(
+        '기관에 연결된 계정만 Mission 자동 번역을 실행할 수 있습니다.',
+      );
+    }
+
+    return this.contentTranslationsService.generateAllMissionTranslations(
+      missionId,
+      institutionId,
+    );
+  }
+
+  /*
+   * INSTITUTION:
+   * Mission 선택 언어 자동 번역 및 저장
+   *
+   * POST /missions/:missionId/translations/:locale/auto
+   *
+   * 현재 선택한 언어의 번역이 필요한 항목을
+   * Google Translation API로 자동 번역한다.
+   *
+   * 자동 번역 결과는 AUTO 상태로 DB에 저장한다.
+   *
+   * 기존 MANUAL 번역은 우선 유지한다.
+   *
+   * 반환 정보:
+   * - missionId
+   * - challengeId
+   * - locale
+   * - translatedCount
+   * - failedCount
+   * - translation
+   */
+  @UseGuards(JwtAuthGuard, RolesGuard)
+  @Roles('INSTITUTION')
+  @Post('missions/:missionId/translations/:locale/auto')
+  @HttpCode(200)
+  generateTranslation(
+    @Param('missionId', ParseIntPipe)
+    missionId: number,
+
+    @Param('locale')
+    locale: string,
+
+    @Req()
+    request: AuthenticatedRequest,
+  ) {
+    const institutionId = request.user.institutionId;
+
+    if (institutionId === null) {
+      throw new ForbiddenException(
+        '기관에 연결된 계정만 Mission 자동 번역을 실행할 수 있습니다.',
+      );
+    }
+
+    return this.contentTranslationsService.generateMissionTranslation(
+      missionId,
+      institutionId,
+      locale,
+    );
+  }
+
+  /*
+   * ==========================================================
+   * Mission 대표사진 관리
+   * ==========================================================
+   */
+
+  /*
    * INSTITUTION:
    * 본인 기관 Mission 대표사진 조회
    *
@@ -311,6 +520,12 @@ export class MissionsController {
   }
 
   /*
+   * ==========================================================
+   * Mission 상태 및 삭제 관리
+   * ==========================================================
+   */
+
+  /*
    * INSTITUTION:
    * 완료 기록이 없는 Mission 물리 삭제
    *
@@ -389,6 +604,12 @@ export class MissionsController {
 
     return this.missionsService.activate(missionId, institutionId);
   }
+
+  /*
+   * ==========================================================
+   * Mission QR 관리
+   * ==========================================================
+   */
 
   /*
    * INSTITUTION:

@@ -1,5 +1,6 @@
 import {
   ConflictException,
+  HttpStatus,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -7,6 +8,10 @@ import {
 import { db } from '../prisma/db';
 
 import { getChallengeOperatingState } from '../challenges/challenge-operation-time';
+
+import { createApiError } from '../common/errors/api-error';
+
+import { ErrorCode } from '../common/errors/error-codes';
 
 @Injectable()
 export class ChallengeParticipationsService {
@@ -23,7 +28,13 @@ export class ChallengeParticipationsService {
     });
 
     if (!challenge) {
-      throw new NotFoundException('챌린지를 찾을 수 없습니다.');
+      throw new NotFoundException(
+        createApiError(
+          HttpStatus.NOT_FOUND,
+          ErrorCode.CHALLENGE_NOT_FOUND,
+          '챌린지를 찾을 수 없습니다.',
+        ),
+      );
     }
 
     /*
@@ -33,15 +44,33 @@ export class ChallengeParticipationsService {
     const operatingState = getChallengeOperatingState(challenge);
 
     if (operatingState === 'NOT_ACTIVE') {
-      throw new ConflictException('현재 참여할 수 없는 챌린지입니다.');
+      throw new ConflictException(
+        createApiError(
+          HttpStatus.CONFLICT,
+          ErrorCode.CHALLENGE_JOIN_NOT_ACTIVE,
+          '현재 참여할 수 없는 챌린지입니다.',
+        ),
+      );
     }
 
     if (operatingState === 'UPCOMING') {
-      throw new ConflictException('아직 시작되지 않은 챌린지입니다.');
+      throw new ConflictException(
+        createApiError(
+          HttpStatus.CONFLICT,
+          ErrorCode.CHALLENGE_JOIN_UPCOMING,
+          '아직 시작되지 않은 챌린지입니다.',
+        ),
+      );
     }
 
     if (operatingState === 'EXPIRED') {
-      throw new ConflictException('이미 종료된 챌린지입니다.');
+      throw new ConflictException(
+        createApiError(
+          HttpStatus.CONFLICT,
+          ErrorCode.CHALLENGE_JOIN_EXPIRED,
+          '이미 종료된 챌린지입니다.',
+        ),
+      );
     }
 
     /*
@@ -59,7 +88,13 @@ export class ChallengeParticipationsService {
       });
 
     if (existingParticipation) {
-      throw new ConflictException('이미 참여 중인 챌린지입니다.');
+      throw new ConflictException(
+        createApiError(
+          HttpStatus.CONFLICT,
+          ErrorCode.CHALLENGE_ALREADY_JOINED,
+          '이미 참여 중인 챌린지입니다.',
+        ),
+      );
     }
 
     const participation = await db.orm.public.ChallengeParticipation.create({

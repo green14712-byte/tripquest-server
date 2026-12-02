@@ -4,16 +4,25 @@ import { db } from '../prisma/db';
 
 import { createBadgeCenterImageSignedUrl } from '../storage/supabase-storage';
 
+import { ContentTranslationsService } from '../content-translations/content-translations.service';
+
 @Injectable()
 export class UserBadgesService {
+  constructor(
+    private readonly contentTranslationsService: ContentTranslationsService,
+  ) {}
+
   /*
    * USER:
    * 본인이 획득한 완료 배지 목록 조회
    *
    * 조회하기 전에 UserBadge가 누락된
    * 과거 Challenge 완료 기록을 한 번 보정한다.
+   *
+   * locale에 따라 실제 획득한 BadgeVersion의
+   * 이름 및 설명 번역을 반환한다.
    */
-  async findMine(userId: number) {
+  async findMine(userId: number, locale?: string) {
     const restoredBadgeCount =
       await this.restoreMissingBadgesForCompletedChallenges(userId);
 
@@ -34,9 +43,14 @@ export class UserBadgesService {
 
       /*
        * 정상적인 FK 상태에서는 발생하지 않아야 하지만,
-       * 관계 데이터가 없다면 잘못된 배지를 응답하지 않는다.
+       * 관계 데이터가 없거나 다른 Challenge의 배지라면
+       * 잘못된 배지를 응답하지 않는다.
        */
-      if (!challenge || !badgeVersion) {
+      if (
+        !challenge ||
+        !badgeVersion ||
+        badgeVersion.challengeId !== challenge.id
+      ) {
         continue;
       }
 
@@ -57,6 +71,55 @@ export class UserBadgesService {
       }
 
       /*
+       * =====================================================
+       * Challenge 및 BadgeVersion 다국어 콘텐츠 조회
+       * =====================================================
+       *
+       * Challenge 제목:
+       * 현재 Challenge에 저장된 번역 사용.
+       *
+       * 배지 이름 및 설명:
+       * 사용자가 실제 획득한 BadgeVersion의 번역 사용.
+       *
+       * 현재 기관의 ChallengeBadgeTranslation이나
+       * 다른 BadgeVersion의 번역을 사용하지 않는다.
+       *
+       * 조회 과정에서 Google Translation API를
+       * 호출하지 않는다.
+       *
+       * 번역이 없으면 한국어 원본으로 대체한다.
+       */
+      const [localizedChallenge, localizedBadge] = await Promise.all([
+        this.contentTranslationsService.localizeChallenge(challenge, locale),
+
+        this.contentTranslationsService.localizeBadgeVersion(
+          badgeVersion,
+          locale,
+        ),
+      ]);
+
+      /*
+       * 배지 버전의 한국어 원본은 그대로 유지하고
+       * 사용자에게 표시할 이름과 설명만 번역한다.
+       */
+      const displayBadgeName = localizedBadge.name?.trim() || badgeVersion.name;
+
+      const displayBadgeDescription =
+        localizedBadge.description ?? badgeVersion.description;
+
+      /*
+       * 한국어 원본과 표시용 이름이 다른 경우에만
+       * 프론트에서 한국어 원본을 병기한다.
+       */
+      const hasTranslatedName =
+        localizedBadge.hasTranslatedName &&
+        displayBadgeName.trim() !== badgeVersion.name.trim();
+
+      const hasTranslatedDescription =
+        localizedBadge.hasTranslatedDescription &&
+        displayBadgeDescription?.trim() !== badgeVersion.description?.trim();
+
+      /*
        * -----------------------------------------------------
        * BadgeVersion 보유율 계산
        * -----------------------------------------------------
@@ -67,14 +130,12 @@ export class UserBadgesService {
        * ---------------------------------------- × 100
        * 해당 Challenge 전체 참여자 수
        *
-       *
        * 예:
        *
        * Challenge 참여자 = 20명
        * V1 보유자         = 5명
        *
        * -> V1 보유율 = 25%
-       *
        *
        * 같은 Challenge라도 V1, V2의 보유율은
        * 서로 다를 수 있다.
@@ -147,7 +208,15 @@ export class UserBadgesService {
         challenge: {
           id: challenge.id,
 
-          title: challenge.title,
+          /*
+           * 선택된 언어의 Challenge 제목
+           */
+          title: localizedChallenge.title,
+
+          /*
+           * 한국어 원본 Challenge 제목
+           */
+          originalTitle: challenge.title,
 
           status: challenge.status,
         },
@@ -179,10 +248,59 @@ export class UserBadgesService {
 
           icon: badgeVersion.icon,
 
-          name: badgeVersion.name,
+          /*
+           * =================================================
+           * 배지 다국어 표시 정보
+           * =================================================
+           */
 
-          description: badgeVersion.description,
+          /*
+           * 현재 언어에 맞는 표시용 배지 이름
+           *
+           * 번역이 없다면 한국어 원본 사용
+           */
+          name: displayBadgeName,
 
+          /*
+           * 현재 언어에 맞는 표시용 배지 설명
+           *
+           * 번역이 없다면 한국어 원본 사용
+           */
+          description: displayBadgeDescription,
+
+          /*
+           * 배지 버전 생성 당시의 한국어 원본 이름
+           *
+           * 외국어 화면에서는 번역된 이름 아래에
+           * 한국어 원본을 표시할 때 사용한다.
+           */
+          originalName: badgeVersion.name,
+
+          /*
+           * 배지 버전 생성 당시의 한국어 원본 설명
+           */
+          originalDescription: badgeVersion.description,
+
+          /*
+           * 실제 적용된 콘텐츠 언어
+           *
+           * ko / en / ja / zh-CN
+           */
+          locale: localizedBadge.locale,
+
+          /*
+           * 한국어 원본과 다른 이름이 적용되었는지
+           */
+          hasTranslatedName,
+
+          /*
+           * 한국어 원본과 다른 설명이 적용되었는지
+           */
+          hasTranslatedDescription,
+
+          /*
+           * 배지 버전 생성 시각
+           */
           createdAt: badgeVersion.createdAt,
 
           /*
